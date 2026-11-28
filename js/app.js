@@ -2352,7 +2352,7 @@ async function importData(ev){
         return;
       }
       const snapped=snapshotCurrentForRecovery();
-      applyBackup(data,{skipConfirm:true});
+      await applyBackup(data,{skipConfirm:true});
       if($('syncStatus')) $('syncStatus').textContent='가져오기 완료 · '+f.name+(snapped?' · 이전 데이터는 복구 백업으로 보관됨':'');
       try{ toast('가져오기 완료'+(snapped?' (이전 데이터 보관됨)':'')); }catch(e){}
     }catch(e){
