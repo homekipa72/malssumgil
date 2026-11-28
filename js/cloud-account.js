@@ -20,6 +20,9 @@
   let syncing = false;
   let applyingCloud = false;
   let syncTimer = null;
+  let retryTimer = null;
+let retryAttempt = 0;
+const SYNC_RETRY_DELAYS = [5000, 15000, 60000];
   let lastEventAt = Object.create(null);
   let syncMessage = '이 기기에 기록을 저장하고 있습니다.';
   const LAST_SYNC_KEY = 'malssumgil_last_sync_at_v1';
@@ -207,7 +210,27 @@ if ($('accountSyncStatus')) {
       applyingCloud = false;
     }
   }
+function scheduleSyncRetry() {
+  if (!currentUser || retryTimer) return;
 
+  if (retryAttempt >= SYNC_RETRY_DELAYS.length) {
+    syncMessage = '자동 재시도가 종료되었습니다. 인터넷 연결을 확인한 뒤 다시 동기화해 주세요.';
+    updateAccountUI();
+    return;
+  }
+
+  const delay = SYNC_RETRY_DELAYS[retryAttempt];
+  retryAttempt++;
+
+  syncMessage = Math.round(delay / 1000) +
+    '초 후 동기화를 다시 시도합니다.';
+  updateAccountUI();
+
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    syncNow();
+  }, delay);
+}
   async function syncNow() {
     if (!client || !currentUser) return false;
     if (syncing) {
@@ -235,13 +258,16 @@ if ($('accountSyncStatus')) {
   window.localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(merged));
   window.localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
 } catch (_) {}
+      if (retryTimer) clearTimeout(retryTimer);
+retryTimer = null;
+retryAttempt = 0;
       syncMessage = '동기화 완료 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       updateAccountUI();
       return true;
     } catch (error) {
       console.error('말씀의 길 동기화 오류:', error);
-      syncMessage = '동기화에 실패했습니다. 이 기기의 기록은 그대로 보존됩니다.';
-      updateAccountUI();
+syncMessage = '동기화에 실패했습니다. 이 기기의 기록은 그대로 보존됩니다.';
+scheduleSyncRetry();
       return false;
     } finally {
       syncing = false;
@@ -490,7 +516,17 @@ if ($('accountSyncStatus')) {
     get isAdmin() { return isAdmin; },
     get configured() { return !!client; }
   };
+window.addEventListener('online', () => {
+  if (!client || !currentUser) return;
 
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  retryAttempt = 0;
+
+  syncMessage = '인터넷 연결이 복구되었습니다. 동기화를 시작합니다.';
+  updateAccountUI();
+  syncNow();
+});
   document.addEventListener('DOMContentLoaded', () => {
     const modal = $('accountModal');
     if (modal) modal.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAccount(); });
