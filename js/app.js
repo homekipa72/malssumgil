@@ -2198,14 +2198,10 @@ function renderBackupReminder(){
     message +
     '<br><span class="muted">중요한 기록은 JSON 파일로 내려받아 별도 장소에도 보관하세요. 계정 동기화와 파일 백업은 별개입니다.</span>';
 }
-{
-  const el=$('backupReminder');if(!el)return;
-  const last=store.lastBackupAt?new Date(store.lastBackupAt):null;
-  if(!last||isNaN(last.getTime())){el.innerHTML='JSON 백업을 아직 내보내지 않았습니다. 기기 변경이나 브라우저 데이터 삭제 전에 통독 기록 화면에서 백업해 주세요.';return;}
-  const age=Math.max(0,Math.floor((Date.now()-last.getTime())/86400000));
-  el.innerHTML='마지막 JSON 백업: '+safe(last.toLocaleDateString('ko-KR'))+' ('+age+'일 전)'+(age>=30?' · <b>한 달 이상 지났습니다. 최신 백업을 권장합니다.</b>':'');
-}
+
 function stats(){
+  function stats(){
+  renderBackupReminder();
   if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   updateCharts();
   renderPlanItemProgress();
