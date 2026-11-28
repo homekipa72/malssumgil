@@ -328,39 +328,106 @@
     closeAccount();
   }
 
+  
+  let adminUsersCache = [];
+  let adminFiltersBound = false;
+
+  function renderAdminUserList() {
+    const list = $('adminUserList');
+    if (!list) return;
+
+    const query = String(($('adminUserSearch') && $('adminUserSearch').value) || '').trim().toLocaleLowerCase('ko-KR');
+    const role = ($('adminRoleFilter') && $('adminRoleFilter').value) || 'all';
+    const verify = ($('adminVerifyFilter') && $('adminVerifyFilter').value) || 'all';
+
+    const filtered = adminUsersCache.filter((u) => {
+      const haystack = [u.display_name, u.email].filter(Boolean).join(' ').toLocaleLowerCase('ko-KR');
+      const isUserAdmin = u.is_admin === true || u.role === 'admin';
+      const isVerified = !!u.email_confirmed;
+
+      return (!query || haystack.includes(query))
+        && (role === 'all' || (role === 'admin' ? isUserAdmin : !isUserAdmin))
+        && (verify === 'all' || (verify === 'yes' ? isVerified : !isVerified));
+    });
+
+    const count = $('adminUserCount');
+    if (count) count.textContent = filtered.length.toLocaleString('ko-KR') + '명 표시 · 전체 ' + adminUsersCache.length.toLocaleString('ko-KR') + '명';
+
+    list.innerHTML = filtered.length
+      ? '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>사용자</th><th>계정 권한</th><th>이메일 인증</th><th>가입일</th><th>최근 접속</th><th>최근 활동</th><th>활동 수(30일)</th></tr></thead><tbody>' + filtered.map((u) => {
+          const isUserAdmin = u.is_admin === true || u.role === 'admin';
+          const isVerified = !!u.email_confirmed;
+
+          return '<tr><td>' + escapeHtml(u.display_name || u.email || '이름 없음') +
+            '<div class="small muted">' + escapeHtml(u.email || '') +
+            '</div></td><td>' + (isUserAdmin ? '관리자' : '일반 사용자') +
+            '</td><td>' + (isVerified ? '인증 완료' : '미인증') +
+            '</td><td>' + escapeHtml(formatDate(u.created_at)) +
+            '</td><td>' + escapeHtml(formatDate(u.last_sign_in_at)) +
+            '</td><td>' + escapeHtml(formatDate(u.last_activity_at)) +
+            '</td><td>' + Number(u.events_30d || 0).toLocaleString('ko-KR') +
+            '</td></tr>';
+        }).join('') + '</tbody></table></div>'
+      : '<p class="small muted">조건에 맞는 사용자가 없습니다.</p>';
+  }
+
+  function bindAdminFilters() {
+    if (adminFiltersBound) return;
+
+    ['adminUserSearch', 'adminRoleFilter', 'adminVerifyFilter'].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener(id === 'adminUserSearch' ? 'input' : 'change', renderAdminUserList);
+      }
+    });
+
+    adminFiltersBound = true;
+  }
+
   async function renderAdmin(force) {
     if (!isAdmin || !client) {
       if (typeof window.toast === 'function') window.toast('관리자 권한이 필요합니다.');
       if (typeof window.view === 'function') window.view('home');
       return;
     }
+
     const list = $('adminUserList');
     if (list) list.innerHTML = '<p class="small muted">사용 현황을 불러오는 중…</p>';
+
     try {
       const [summaryResult, usersResult] = await Promise.all([
         client.rpc('admin_dashboard_summary'),
         client.rpc('admin_user_overview', { p_limit: 100 })
       ]);
+
       if (summaryResult.error) throw summaryResult.error;
       if (usersResult.error) throw usersResult.error;
+
       const summary = summaryResult.data || {};
+
       const metrics = {
         adminTotalUsers: summary.total_users,
         adminActiveToday: summary.active_today,
         adminActive7d: summary.active_7d,
         adminActive30d: summary.active_30d
       };
-      Object.entries(metrics).forEach(([id, value]) => { if ($(id)) $(id).textContent = Number(value || 0).toLocaleString('ko-KR'); });
-      const users = Array.isArray(usersResult.data) ? usersResult.data : [];
-      if (list) list.innerHTML = users.length ? '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>사용자</th><th>가입일</th><th>최근 접속</th><th>최근 활동</th><th>활동 수(30일)</th></tr></thead><tbody>' + users.map((u) =>
-        '<tr><td>' + escapeHtml(u.display_name || u.email || '이름 없음') + '<div class="small muted">' + escapeHtml(u.email || '') + '</div></td><td>' + escapeHtml(formatDate(u.created_at)) + '</td><td>' + escapeHtml(formatDate(u.last_sign_in_at)) + '</td><td>' + escapeHtml(formatDate(u.last_activity_at)) + '</td><td>' + Number(u.events_30d || 0).toLocaleString('ko-KR') + '</td></tr>'
-      ).join('') + '</tbody></table></div>' : '<p class="small muted">표시할 사용자가 없습니다.</p>';
+
+      Object.entries(metrics).forEach(([id, value]) => {
+        if ($(id)) $(id).textContent = Number(value || 0).toLocaleString('ko-KR');
+      });
+
+      adminUsersCache = Array.isArray(usersResult.data) ? usersResult.data : [];
+
+      bindAdminFilters();
+      renderAdminUserList();
+
       if (force) syncMessage = '관리자 통계를 새로고침했습니다.';
     } catch (error) {
       console.error('관리자 통계 조회 오류:', error);
       if (list) list.innerHTML = '<p class="small error">관리자 통계를 불러오지 못했습니다. 데이터베이스 SQL 적용 및 관리자 권한을 확인해 주세요.</p>';
     }
   }
+
 
   async function initialize() {
     updateAccountUI();
