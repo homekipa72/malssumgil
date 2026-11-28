@@ -22,6 +22,7 @@
   let syncTimer = null;
   let lastEventAt = Object.create(null);
   let syncMessage = '이 기기에 기록을 저장하고 있습니다.';
+  const LAST_SYNC_KEY = 'malssumgil_last_sync_at_v1';
 
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
@@ -52,7 +53,11 @@
     if (signedOut) signedOut.classList.toggle('hidden', !!currentUser);
     if (signedIn) signedIn.classList.toggle('hidden', !currentUser);
     if ($('accountUserEmail')) $('accountUserEmail').textContent = currentUser ? (currentUser.email || '연결된 계정') : '';
-    if ($('accountSyncStatus')) $('accountSyncStatus').textContent = syncMessage;
+    const lastSyncAt = window.localStorage.getItem(LAST_SYNC_KEY);
+if ($('accountSyncStatus')) {
+  $('accountSyncStatus').textContent = syncMessage +
+    ' · 마지막 성공: ' + (lastSyncAt ? formatDate(lastSyncAt) : '기록 없음');
+}
     if (adminNav) adminNav.classList.toggle('hidden', !isAdmin);
     const adminShortcut = $('adminAccountShortcut');
     if (adminShortcut) adminShortcut.classList.toggle('hidden', !isAdmin);
@@ -226,7 +231,10 @@
         updated_at: new Date().toISOString()
       }, { onConflict: 'user_id' });
       if (writeError) throw writeError;
-      try { window.localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(merged)); } catch (_) {}
+      try {
+  window.localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(merged));
+  window.localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
+} catch (_) {}
       syncMessage = '동기화 완료 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       updateAccountUI();
       return true;
