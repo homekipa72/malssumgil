@@ -2200,7 +2200,6 @@ function renderBackupReminder(){
 }
 
 function stats(){
-  function stats(){
   renderBackupReminder();
   if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   updateCharts();
