@@ -254,21 +254,34 @@
     if (eventMap[key]) trackEvent(eventMap[key]);
   }
 
+  
   async function trackEvent(eventName, metadata) {
-    if (!client || !currentUser) return;
+    if (!client || !currentUser) return false;
+
     const now = Date.now();
-    if (lastEventAt[eventName] && now - lastEventAt[eventName] < EVENT_COOLDOWN_MS) return;
+    if (lastEventAt[eventName] &&
+        now - lastEventAt[eventName] < EVENT_COOLDOWN_MS) {
+      return false;
+    }
+
     lastEventAt[eventName] = now;
+
     try {
-      await client.from('activity_events').insert({
+      const { error } = await client.from('activity_events').insert({
         user_id: currentUser.id,
         event_name: eventName,
         metadata: metadata || {}
       });
+
+      if (error) throw error;
+      return true;
     } catch (error) {
+      delete lastEventAt[eventName];
       console.warn('활동 기록을 저장하지 못했습니다:', error);
+      return false;
     }
   }
+
 
   async function refreshRole() {
     isAdmin = false;
