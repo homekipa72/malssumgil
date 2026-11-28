@@ -2154,7 +2154,51 @@ function renderWeeklySummary(){
   el.innerHTML='<label>계획 <select onchange="store.weeklyPlanId=this.value;renderWeeklySummary()">'+savedPlans.map(x=>'<option value="'+safe(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><div class="grid" style="margin-top:10px"><div class="card soft-card">이번 주 완료<div class="metric">'+weekDone+' / '+weekTotal+'</div></div><div class="card soft-card">연속 달성 읽기일<div class="metric">'+streak+'일</div></div></div><div class="progress"><span style="width:'+(weekTotal?Math.round(weekDone/weekTotal*100):0)+'%"></span></div><p class="small muted">이번 주 일정 기준으로 계산합니다. '+(planPaceMode(p)==='flexible'?'여유 모드 종료일 조정과는 별도 표기입니다.':'')+'</p>'+(needs&&p.catchUp!=='follow'?'<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" onclick="rebalanceRemainingPlan(this.dataset.planId)">남은 기간에 부족분 자동 재배분</button>':p.catchUp==='follow'?'<div class="small" style="color:var(--ok-text)">남은 분량을 자동 재배분 중입니다.</div>':'');
 }
 function rebalanceRemainingPlan(planId){const p=savedPlans.find(x=>x.id===planId);if(!p)return;p.catchUp='follow';p.snap=null;persistPlans();dashboard();stats();}
+
 function renderBackupReminder(){
+  const el = $('backupReminder');
+  if (!el) return;
+
+  const last = store.lastBackupAt
+    ? new Date(store.lastBackupAt)
+    : null;
+
+  if (!last || isNaN(last.getTime())) {
+    el.innerHTML =
+      'JSON 백업을 아직 내보내지 않았습니다. ' +
+      '<b>첫 백업을 권장합니다.</b><br>' +
+      '기기 변경이나 브라우저 데이터 삭제에 대비해 ' +
+      '통독 기록 화면에서 JSON 내보내기를 실행하고, ' +
+      '다운로드한 파일을 별도 장소에도 보관해 주세요.' +
+      '<br><span class="muted">계정 동기화는 별도 JSON 파일 백업을 대체하지 않습니다.</span>';
+    return;
+  }
+
+  const age = Math.max(
+    0,
+    Math.floor((Date.now() - last.getTime()) / 86400000)
+  );
+
+  let message = '';
+
+  if (age >= 30) {
+    message =
+      ' · <b>한 달 이상 지났습니다. 최신 백업이 필요합니다.</b>';
+  } else if (age >= 7) {
+    message =
+      ' · <b>일주일 이상 지났습니다. 최신 백업을 권장합니다.</b>';
+  } else {
+    message = ' · 최근 백업이 완료되었습니다.';
+  }
+
+  el.innerHTML =
+    '마지막 JSON 백업: ' +
+    safe(last.toLocaleDateString('ko-KR')) +
+    ' (' + age + '일 전)' +
+    message +
+    '<br><span class="muted">중요한 기록은 JSON 파일로 내려받아 별도 장소에도 보관하세요. 계정 동기화와 파일 백업은 별개입니다.</span>';
+}
+{
   const el=$('backupReminder');if(!el)return;
   const last=store.lastBackupAt?new Date(store.lastBackupAt):null;
   if(!last||isNaN(last.getTime())){el.innerHTML='JSON 백업을 아직 내보내지 않았습니다. 기기 변경이나 브라우저 데이터 삭제 전에 통독 기록 화면에서 백업해 주세요.';return;}
