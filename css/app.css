@@ -1,0 +1,839 @@
+:root{
+  --navy:#172b43;--gold:#b99a61;--ink:#283342;--line:#e9e4d9;
+  --bg:#f7f4ed;--surface:#fffefa;--card:#ffffff;--muted:#78818a;
+  --paper:#ffffff;--alt-btn:#eee9df;--progress-bg:#eee9df;--soft:#faf8f3;--soft-2:#f5f2eb;--ok-bg:#e8f5e9;--ok-border:#a5d6a7;--ok-text:#2e7d32;--today-bg:#fff8e7;
+  --focus:#b99a61;--aside-text:#d5dbe1;--brand:#e6d3a7;--brand-sub:#c8d0d8;
+  --danger:#9f3434;--notice-bg:#f8f2e5;--read-bg:#edf4ee;--sel-bg:#fff3d6;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
+.app{max-width:1160px;margin:auto;min-height:100vh;display:grid;grid-template-columns:220px 1fr;background:var(--surface)}
+aside{background:var(--navy);color:white;padding:22px 15px;display:flex;flex-direction:column;gap:14px}
+.brand{font:25px Georgia;color:var(--brand)}.brand small{display:block;font:11px sans-serif;letter-spacing:2px;color:var(--brand-sub);margin-top:5px}
+.nav button{display:block;width:100%;text-align:left;background:none;color:var(--aside-text);border:0;padding:12px;border-radius:8px;cursor:pointer}
+.nav .active,.nav button:hover,.nav button[aria-current="page"]{background:#ffffff1c;color:white}
+main{padding:26px;min-width:0}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px}
+.h1{font:30px Georgia;color:var(--navy);margin:5px 0 15px}.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{font:28px Georgia;color:var(--navy);margin-top:7px}
+.progress{height:8px;background:var(--progress-bg);border-radius:9px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:var(--gold)}
+button{background:var(--navy);color:white;border:0;border-radius:9px;padding:10px 13px;cursor:pointer}
+button.alt{background:var(--alt-btn);color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:90px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.hidden{display:none!important}.reader{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:12px}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,3vw,32px);min-height:560px;overflow:auto}
+.paper canvas{max-width:100%;height:auto;display:block;margin:auto}
+.textpage{white-space:pre-wrap;text-align:justify;line-height:2.05;overflow-wrap:anywhere}
+.notice{background:var(--notice-bg);border-left:3px solid var(--gold);padding:12px;border-radius:7px;font-size:13px;line-height:1.7}
+.missa-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.missa-toolbar select{flex:1;min-width:190px}
+.missa-reading h3{color:var(--navy);margin:0 0 10px;font-size:17px}
+.missa-reading .textpage{text-align:left;line-height:1.9;margin:0;font-size:16px}
+.missa-title{font-size:22px;color:var(--navy);margin:0 0 6px}
+.missa-status{min-height:24px}
+.missa-status.error{color:var(--danger)}
+.alt.on{background:var(--gold);color:#fff}
+.small{font-size:12px;line-height:1.7;color:var(--muted)}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.toolbar label{font-size:13px}.toolbar select{padding:8px}
+.bookgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-height:260px;overflow:auto}
+.bookgrid button{background:var(--soft-2);color:var(--ink);text-align:left;font-size:12px}
+.bookgrid button:hover{outline:1px solid #b99a61}
+.chaptergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;margin-top:12px}
+.chaptergrid button,.verse-list button{background:var(--soft-2);color:var(--ink)}
+.chaptergrid button.selected,.verse-list button.done{background:var(--navy);color:white}
+.bible-verses{font-size:18px;line-height:2.05;overflow-wrap:anywhere}.bible-verse .words{line-height:inherit}.bible-verse{display:flex;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:7px;cursor:pointer}.bible-verse:hover{background:#f8f5ef}.bible-verse.read{background:#edf4ee}.bible-verse .num{flex:0 0 28px;color:var(--gold);font-weight:700;font-size:.85em;padding-top:3px}.bible-verse.read .num:after{content:" ✓";color:#2d7650}.bible-verse .words{flex:1;white-space:pre-wrap}
+.verse-note-action{flex:0 0 auto;align-self:center;padding:6px 9px!important;background:transparent!important;color:#526174!important;border:1px solid var(--line)!important;font-size:12px!important;white-space:nowrap}
+.verse-note-action:hover{border-color:var(--gold)!important;color:var(--navy)!important;background:#f8f2e5!important}
+.chaptergrid button.part{background:var(--sel-bg)}.chaptergrid button.done{background:var(--read-bg);color:var(--navy)}.chaptergrid button.selected{outline:2px solid var(--gold)}.fn{font-size:.62em;color:#9aa0a6;margin-left:1px;vertical-align:super;line-height:0}
+.verse-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.verse-list button{min-width:42px}.verse-list button.done:before{content:"✓ "}
+
+/* 구절 복사 · 알림 토스트 */
+.bible-verse.sel{background:var(--sel-bg);outline:1px solid var(--gold)}
+.bible-verse.sel .num:after{content:" ●";color:var(--gold)}
+.copybar{position:fixed;z-index:45;background:color-mix(in srgb, var(--surface) 96%, transparent);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 -2px 16px #00000026;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;left:50%;transform:translateX(-50%);bottom:12px;width:min(680px,calc(100% - 24px));border-radius:12px}
+.copybar button{padding:8px 12px;font-size:13px}
+.copybar .cnt{font-weight:600;color:var(--navy);flex:1;min-width:84px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#172b43ee;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:90;max-width:88vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+.chip{padding:6px 12px;font-size:13px;border-radius:999px}.chip.on{background:var(--navy);color:#fff}
+.noteday{font-size:12px;color:var(--gold);letter-spacing:1px;margin:14px 0 6px;font-weight:700}
+/* 공유 카드 모달 */
+.modal{position:fixed;inset:0;background:#000000a6;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal-box{background:var(--surface);border-radius:14px;padding:14px;max-width:460px;width:100%;max-height:96vh;overflow:auto}
+#cardCanvas{width:100%;height:auto;border-radius:8px;display:block;margin:10px 0;box-shadow:0 2px 14px #00000033}
+/* 하단 탭 · 읽기 고정 바 */
+.bottom-nav{display:none}
+.read-dock{display:none}
+.quick-reflect{margin-top:12px}
+@media(max-width:760px){
+  .app{display:block;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  aside{padding:12px 14px;position:sticky;top:0;z-index:5}
+  aside .nav{display:none}
+  .brand{font-size:20px}
+  .bottom-nav{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--navy);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+    justify-content:space-around;gap:2px;box-shadow:0 -4px 20px #00000033
+  }
+  .bottom-nav button{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;background:none;border:0;color:#9aa3ad;padding:8px 2px;font-size:10px;
+    line-height:1.2;border-radius:8px;min-height:48px
+  }
+  .bottom-nav button .ico{font-size:16px;line-height:1}
+  .bottom-nav button.active,.bottom-nav button:hover{color:#e6d3a7;background:#ffffff14}
+  .copybar{bottom:calc(56px + env(safe-area-inset-bottom,0px));width:100%;border-radius:0;border-left:0;border-right:0}
+  .toast{bottom:150px}
+  .grid{grid-template-columns:1fr 1fr}
+  main{padding:14px 14px 24px}.reader{grid-template-columns:1fr}
+  .paper{min-height:320px;padding-bottom:88px}
+  .bookgrid{grid-template-columns:repeat(2,1fr)}
+  .read-dock{
+    display:flex;position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));
+    z-index:35;background:color-mix(in srgb, var(--surface) 93%, transparent);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);padding:8px 10px;gap:8px;justify-content:center;
+    box-shadow:0 -2px 12px #00000014
+  }
+  .read-dock button{flex:1;max-width:140px;padding:12px 10px;font-size:14px}
+  body.read-mode .bottom-nav{opacity:0.97}
+}
+@media(min-width:761px){
+  .read-dock{display:none !important}
+}
+
+
+/* Skip link & focus */
+.skip-link{position:absolute;left:-999px;top:8px;z-index:1000;background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none}
+.skip-link:focus{left:8px;outline:3px solid var(--focus);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),select:focus:not(:focus-visible),input:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none}
+.theme-toggle-removed{margin-top:auto;width:100%;text-align:left;background:#ffffff14;color:var(--brand);border:1px solid #ffffff22;border-radius:8px;padding:10px 12px;cursor:pointer;font-size:13px}
+.theme-toggle-removed:hover{background:#ffffff22}
+
+/* Dark theme (manual or system) */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"]{
+  --navy:#9ec0e6;--gold:#d4b574;--ink:#e6e1d6;--line:#3a4250;
+  --bg:#12161c;--surface:#171c24;--card:#1e2530;--muted:#9aa3ad;
+  --paper:#1a212c;--alt-btn:#2a3340;--progress-bg:#2a3340;--soft:#222a36;--soft-2:#1c2430;--ok-bg:#1a2a22;--ok-border:#2d5a40;--ok-text:#8fd0a4;--today-bg:#3a3220;
+  --focus:#d4b574;--aside-text:#c5ced8;--brand:#e6d3a7;--brand-sub:#a8b3bf;
+  --danger:#f0a0a0;--notice-bg:#2a2418;--read-bg:#1a2a22;--sel-bg:#3a3220;
+}
+html[data-theme="dark"] aside{background:#0f141b}
+html[data-theme="dark"] .nav .active,html[data-theme="dark"] .nav button[aria-current="page"],html[data-theme="dark"] .nav button:hover{background:#ffffff18}
+html[data-theme="dark"] button{background:#2d4a6f;color:#f2f5f8}
+html[data-theme="dark"] button.alt{background:var(--alt-btn);color:var(--ink)}
+html[data-theme="dark"] .bible-verse:hover{background:#243040}
+html[data-theme="dark"] .bible-verse.read{background:var(--read-bg)}
+html[data-theme="dark"] .bible-verse.sel{background:var(--sel-bg)}
+html[data-theme="dark"] .bottom-nav{background:#0f141bee;border-top-color:var(--line)}
+html[data-theme="dark"] .read-dock{background:#171c24ee;border-top-color:var(--line)}
+html[data-theme="dark"] .modal{background:#000000aa}
+html[data-theme="dark"] .modal-box{background:var(--card);color:var(--ink)}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]){color-scheme:dark}
+  html:not([data-theme="light"]){
+    --navy:#9ec0e6;--gold:#d4b574;--ink:#e6e1d6;--line:#3a4250;
+    --bg:#12161c;--surface:#171c24;--card:#1e2530;--muted:#9aa3ad;
+    --paper:#1a212c;--alt-btn:#2a3340;--progress-bg:#2a3340;
+    --focus:#d4b574;--aside-text:#c5ced8;--brand:#e6d3a7;--brand-sub:#a8b3bf;
+    --danger:#f0a0a0;--notice-bg:#2a2418;--read-bg:#1a2a22;--sel-bg:#3a3220;
+  }
+  html:not([data-theme="light"]) aside{background:#0f141b}
+  html:not([data-theme="light"]) button{background:#2d4a6f;color:#f2f5f8}
+  html:not([data-theme="light"]) button.alt{background:var(--alt-btn);color:var(--ink)}
+  html:not([data-theme="light"]) .bible-verse.read{background:var(--read-bg)}
+  html:not([data-theme="light"]) .bible-verse.sel{background:var(--sel-bg)}
+  html:not([data-theme="light"]) .bottom-nav{background:#0f141bee}
+  html:not([data-theme="light"]) .read-dock{background:#171c24ee}
+  html:not([data-theme="light"]) .modal{background:#000000aa}
+  html:not([data-theme="light"]) .modal-box{background:var(--card)}
+}
+
+/* Stats layout */
+.stats-section h3{color:var(--navy)}
+.stats-plan-list{display:flex;flex-direction:column;gap:12px}
+.stats-plan-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}
+.stats-plan-card .status{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--alt-btn);color:var(--ink)}
+.stats-plan-card .status.done{background:var(--ok-bg);color:var(--ok-text)}
+.stats-plan-card .status.warn{background:var(--today-bg);color:var(--ink)}
+.stats-overview{display:grid;grid-template-columns:160px 1fr;gap:18px;align-items:center}
+.stats-metrics{grid-template-columns:repeat(3,1fr)}
+.soft-card{background:var(--soft)!important;margin:0}
+.stats-ring{width:140px;height:140px;border-radius:50%;margin:0 auto;
+  background:conic-gradient(var(--gold) calc(var(--pct)*1%), var(--progress-bg) 0);
+  display:grid;place-items:center}
+.stats-ring-inner{width:104px;height:104px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+@media(max-width:760px){
+  .stats-overview{grid-template-columns:1fr}
+  .stats-metrics{grid-template-columns:repeat(2,1fr)}
+}
+
+/* Badge / certificate — 양피지·인장 톤 */
+.parchment-card{
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 8%, var(--surface)) 0%, var(--surface) 40%, var(--soft) 100%);
+  border:1px solid color-mix(in srgb, var(--gold) 35%, var(--line));
+  box-shadow: inset 0 1px 0 #ffffff40, 0 8px 24px #00000010;
+}
+html[data-theme="dark"] .parchment-card,
+html:not([data-theme="light"]) .parchment-card{
+  box-shadow: inset 0 1px 0 #ffffff08, 0 8px 24px #00000040;
+}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:520px){.badge-grid{grid-template-columns:repeat(2,1fr)}}
+.badge-card{
+  position:relative;border:1px solid var(--line);border-radius:16px;padding:16px 10px 14px;
+  text-align:center;background:var(--card);cursor:pointer;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s;
+  min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+}
+.badge-card:hover{transform:translateY(-2px)}
+.badge-card.locked{opacity:.62}
+.badge-card.locked .badge-ico{filter:grayscale(.5);opacity:.75}
+.badge-card.unlocked{
+  border-color:color-mix(in srgb, var(--gold) 55%, var(--line));
+  background:linear-gradient(165deg, var(--card) 0%, color-mix(in srgb, var(--gold) 14%, var(--card)) 100%);
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 20%, transparent), 0 10px 22px #00000012;
+}
+.badge-card.near:not(.unlocked){
+  border-color:color-mix(in srgb, var(--gold) 40%, var(--line));
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 15%, transparent);
+}
+.badge-card .badge-ico{
+  font-size:26px;line-height:1;width:54px;height:54px;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%, #fff8e7, var(--soft) 55%, var(--alt-btn));
+  border:2px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+  color:var(--navy);
+}
+.badge-card.unlocked .badge-ico{
+  border-color:var(--gold);
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--gold) 22%, transparent), 0 0 18px color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.badge-card .badge-name{font-size:13px;font-weight:700;color:var(--navy);line-height:1.25}
+.badge-card .badge-line{font-size:11px;line-height:1.35;color:var(--muted);max-width:11em}
+.badge-card .badge-count{
+  position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  background:var(--navy);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;
+}
+.badge-card.locked .badge-count{display:none}
+.badge-card .badge-mini-bar{width:70%;height:4px;border-radius:99px;background:var(--progress-bg);overflow:hidden;margin-top:2px}
+.badge-card .badge-mini-bar>span{display:block;height:100%;background:var(--gold);border-radius:99px}
+.badge-near{
+  padding:10px 12px;border-radius:10px;border:1px dashed color-mix(in srgb, var(--gold) 50%, var(--line));
+  background:color-mix(in srgb, var(--gold) 10%, var(--card));font-size:13px;line-height:1.45;color:var(--ink);
+}
+.badge-sentence{
+  font-size:16px;line-height:1.6;text-align:center;color:var(--ink);margin:0;padding:4px 12px;
+  font-family:Georgia,"Times New Roman",serif;font-style:italic;
+}
+.badge-modal-box{position:relative;overflow:hidden;text-align:center;max-width:420px}
+.badge-seal{
+  width:84px;height:84px;margin:4px auto 0;border-radius:50%;
+  display:grid;place-items:center;font-size:36px;
+  background:radial-gradient(circle at 35% 30%, #fff8e7, color-mix(in srgb, var(--gold) 25%, var(--soft)));
+  border:3px solid var(--gold);
+  box-shadow:0 0 0 6px color-mix(in srgb, var(--gold) 18%, transparent), 0 8px 28px color-mix(in srgb, var(--gold) 35%, transparent);
+  animation:badgePulse .9s ease;
+}
+.badge-award-glow{
+  position:absolute;inset:-30% -10% auto;height:140px;
+  background:radial-gradient(ellipse, color-mix(in srgb, var(--gold) 40%, transparent), transparent 70%);
+  pointer-events:none;
+}
+.badge-progress-bar{height:6px;border-radius:99px;background:var(--progress-bg);overflow:hidden}
+.badge-progress-bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--navy)));border-radius:99px;transition:width .4s ease}
+@keyframes badgePulse{
+  0%{transform:scale(.85);opacity:.6}
+  60%{transform:scale(1.05)}
+  100%{transform:scale(1);opacity:1}
+}
+
+/* Focus reading mode */
+body.focus-read #readPlanBar,
+body.focus-read .card:has(#verseBook),
+body.focus-read #chapterGrid,
+body.focus-read #chapterProgress{display:none !important}
+body.focus-read #bibleText{font-size:inherit}
+.read-typebar{
+  position:sticky;bottom:58px;z-index:34;display:flex;gap:6px;justify-content:center;
+  padding:6px;margin:0 auto 6px;width:max-content;max-width:96%;
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px);
+}
+body:not(.read-mode) .read-typebar{display:none}
+.badge-card.badge-book{min-height:120px;padding:12px 8px}
+.badge-card.badge-book .badge-name{font-size:12px}
+
+#onboardModal .modal-box button{width:100%}
+
+.badge-svg{display:grid;place-items:center;width:40px;height:40px;color:var(--muted)}
+.badge-svg.on{color:var(--navy)}
+.badge-svg svg{width:40px;height:40px;display:block}
+.badge-ico{background:transparent !important;border:none !important;box-shadow:none !important;width:auto !important;height:auto !important}
+.badge-card.unlocked .badge-ico{box-shadow:none !important}
+#badgeModalIcon{display:grid;place-items:center}
+#badgeModalIcon .badge-svg svg{width:56px;height:56px}
+
+/* settings */
+#settings .card h3{margin-top:0}
+
+/* ===== Home wireframe ===== */
+.home-cta-primary{
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--gold) 20%, transparent);
+}
+.home-cta-row{
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.home-cta-label{
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 15px;
+}
+.home-cta-btn{
+  min-height: 44px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+.home-plan-create button.alt{
+  min-height: 40px;
+}
+.home-plan-list{
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.home-plan-card.is-active{
+  border-color: var(--gold);
+}
+.home-plan-head{
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+.home-plan-title{
+  margin: 4px 0 8px;
+  font: 22px Georgia, "Noto Serif KR", serif;
+  color: var(--navy);
+}
+.home-plan-pct{
+  text-align: right;
+  flex-shrink: 0;
+}
+.home-plan-pct .metric{
+  font-size: 26px;
+  line-height: 1.1;
+}
+.home-plan-actions{
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.home-plan-delete{
+  color: #9f3434;
+  border: 1px solid #e4b9b9;
+}
+.home-source{
+  margin-top: 18px;
+  padding-top: 4px;
+}
+.home-plan-empty{
+  text-align: left;
+}
+@media (min-width: 900px){
+  .home-plan-list{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .home-plan-empty{ grid-column: 1 / -1; }
+}
+
+/* Home wireframe detail polish */
+#home .home-cta-primary{
+  padding: 16px 18px;
+}
+#home .home-cta-btn:focus-visible,
+#home .home-plan-actions button:focus-visible{
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+#home .home-plan-card{
+  padding: 16px 18px;
+}
+#home .home-plan-actions button{
+  min-height: 40px;
+}
+#home #homeHint.hidden,
+#home #homePlanShortcut.hidden{
+  display: none !important;
+}
+
+/* ===== WCAG 2.2 보완 ===== */
+html{
+  scroll-padding-top: 72px;
+  scroll-padding-bottom: 88px;
+}
+.chaptergrid button{
+  min-width: 40px;
+  min-height: 40px;
+}
+.bottom-nav button,
+.read-dock button{
+  min-height: 44px;
+}
+.read-today-block{
+  margin-bottom: 4px;
+}
+.read-today-list button.is-done{
+  opacity: 0.75;
+}
+.read-backlog-details summary:focus-visible{
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Bottom nav refined icons */
+.bottom-nav button{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  min-width:44px;
+}
+.bottom-nav .nav-ico{
+  width:22px;
+  height:22px;
+  display:block;
+  opacity:0.9;
+}
+.bottom-nav button.active .nav-ico{
+  opacity:1;
+}
+.bottom-nav .nav-label{
+  font-size:10px;
+  letter-spacing:-0.02em;
+  line-height:1.1;
+}
+.bottom-nav button .ico{display:none}
+
+/* Stats screen */
+.stats-subh{margin:0 0 10px;font-size:15px;color:var(--navy)}
+.stats-otnt-bars{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.stats-bar-block .progress{margin-top:6px}
+.stats-otnt-charts{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  align-items:start;
+}
+.stats-otnt-mini{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:12px;
+}
+.stats-otnt-mini .progress{margin-top:4px}
+.stats-book-row{margin:6px 0;font-size:13px}
+.stats-empty{padding:4px 0}
+@media (max-width:640px){
+  .stats-otnt-charts{grid-template-columns:1fr}
+  .stats-otnt-mini{grid-template-columns:1fr}
+}
+
+.badge-card .badge-verse{
+  display:block;
+  margin:4px 2px 0;
+  font-size:11px;
+  line-height:1.35;
+  max-height:2.7em;
+  overflow:hidden;
+}
+
+/* Badge share UI */
+.badge-share-panel{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid color-mix(in srgb, var(--gold) 35%, var(--line));
+}
+.badge-share-hint{
+  margin:0 0 10px;
+  text-align:center;
+}
+.badge-share-actions{
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.badge-share-primary{
+  min-height:44px;
+  padding:10px 20px;
+  font-weight:600;
+  background:linear-gradient(180deg, #d4b44a 0%, var(--gold, #C9A227) 100%);
+  color:#1a1408;
+  border:1px solid color-mix(in srgb, #8a7020 40%, transparent);
+  border-radius:10px;
+}
+.badge-share-primary:disabled{
+  opacity:0.65;
+}
+.badge-modal-box .badge-sentence{
+  font-family:Georgia, "Noto Serif KR", serif;
+  font-size:1.05rem;
+  line-height:1.55;
+  margin:8px 18px 0;
+}
+
+/* Chapter grid status colors */
+.chaptergrid .ch-btn,
+.chaptergrid button{
+  min-width:40px; min-height:40px;
+  border:1px solid var(--line);
+  background:var(--soft-2);
+  color:var(--ink);
+}
+.chaptergrid .ch-btn.todo,
+.chaptergrid button:not(.done):not(.part){
+  background:#f3f0e8;
+  color:#5c564c;
+  border-color:#ddd6c8;
+}
+.chaptergrid .ch-btn.part,
+.chaptergrid button.part{
+  background:#e8f0fa;
+  color:#1e4d7b;
+  border-color:#b7c9e0;
+}
+.chaptergrid .ch-btn.done,
+.chaptergrid button.done{
+  background:#e5efe6;
+  color:#1e4d2b;
+  border-color:#a8c9ae;
+  font-weight:600;
+}
+.chaptergrid .ch-btn.selected,
+.chaptergrid button.selected{
+  outline:2px solid var(--gold);
+  outline-offset:1px;
+}
+.ch-legend{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.ch-dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.ch-dot.done{background:#5a9a6a}
+.ch-dot.part{background:#5a8ec4}
+.ch-dot.todo{background:#c5bdb0}
+
+.one-line-scripture{
+  margin-top:10px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:var(--soft);
+  border-left:3px solid var(--gold);
+  line-height:1.5;
+  white-space:pre-wrap;
+}
+.one-line-item{
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+}
+.one-line-item:last-child{border-bottom:none}
+.one-line-ref{
+  font-size:13px;
+  color:var(--navy);
+  font-weight:600;
+  margin-bottom:4px;
+}
+.one-line-body{line-height:1.45}
+.notes-line-card,.notes-meditation-card{margin-bottom:14px}
+.verse-note-action{font-size:12px;padding:2px 8px}
+
+/* Read UI v29 */
+:root{
+  --read-done:#2f6b45;
+  --read-done-bg:#e6f2ea;
+  --read-done-line:#9ec9ad;
+  --read-part:#1e5a8a;
+  --read-part-bg:#e7f1fa;
+  --read-part-line:#9dbfde;
+  --read-todo:#6a645a;
+  --read-todo-bg:#f2efe8;
+  --read-todo-line:#d5cfc3;
+}
+
+.read-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.read-header-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.read-select-card{
+  padding-top:12px;
+}
+.read-select-summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-weight:700;
+  color:var(--navy);
+}
+.read-select-summary::-webkit-details-marker{display:none}
+.read-select-row label,
+.read-select-tools{
+  gap:8px;
+  flex-wrap:wrap;
+}
+.read-nav-row{
+  margin-top:12px;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.read-nav-row #btnMarkCh{
+  background:var(--navy);
+  color:#fff;
+  border-color:var(--navy);
+  min-width:120px;
+}
+.read-progress-wrap{margin-top:12px}
+.read-ch-progress{margin-top:6px;height:8px}
+.read-ch-progress.is-done span{background:var(--read-done)}
+.read-status{
+  margin-top:10px;
+  padding:8px 10px;
+  border-radius:8px;
+  background:var(--soft);
+  color:var(--muted, #667);
+}
+
+/* Chapter grid colors (unified) */
+.chaptergrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(44px,1fr));
+  gap:8px;
+  margin-top:12px;
+}
+.chaptergrid .ch-btn{
+  min-width:44px;
+  min-height:44px;
+  border-radius:10px;
+  border:1px solid var(--read-todo-line);
+  background:var(--read-todo-bg);
+  color:var(--read-todo);
+  font-weight:600;
+  font-size:14px;
+}
+.chaptergrid .ch-btn.todo{
+  background:var(--read-todo-bg);
+  color:var(--read-todo);
+  border-color:var(--read-todo-line);
+}
+.chaptergrid .ch-btn.part{
+  background:var(--read-part-bg);
+  color:var(--read-part);
+  border-color:var(--read-part-line);
+}
+.chaptergrid .ch-btn.done{
+  background:var(--read-done-bg);
+  color:var(--read-done);
+  border-color:var(--read-done-line);
+}
+.chaptergrid .ch-btn.selected{
+  outline:2px solid var(--gold);
+  outline-offset:2px;
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.ch-legend{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
+.ch-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.ch-dot.done{background:var(--read-done)}
+.ch-dot.part{background:var(--read-part)}
+.ch-dot.todo{background:#b5aea2}
+
+/* Bible text */
+.bible-text, #bibleText.bible-text{
+  margin-top:4px;
+}
+.bible-verse{
+  display:grid;
+  grid-template-columns:36px 1fr auto;
+  gap:8px 10px;
+  align-items:flex-start;
+  padding:10px 8px;
+  border-radius:10px;
+  line-height:1.65;
+}
+.bible-verse + .bible-verse{margin-top:2px}
+.bible-verse:hover{background:color-mix(in srgb, var(--soft) 80%, transparent)}
+.bible-verse.read{
+  background:var(--read-done-bg);
+}
+.bible-verse.read .num{color:var(--read-done);font-weight:700}
+.bible-verse .num{
+  color:var(--gold);
+  font-weight:700;
+  font-size:0.92em;
+  padding-top:2px;
+}
+.bible-verse .words{min-width:0}
+.verse-note-action{
+  font-size:11px;
+  padding:4px 8px;
+  white-space:nowrap;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface, #fff);
+  color:var(--navy);
+}
+.verse-note-action:hover{
+  border-color:var(--gold);
+  color:#6a5510;
+}
+
+body.focus-read #readSelectCard,
+body.focus-read #readPlanBar,
+body.focus-read .read-header-actions{
+  display:none !important;
+}
+body.focus-read #bibleText{
+  font-size:1.05em;
+}
+
+.chapter-complete-bar{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:var(--read-done-bg);
+  border:1px solid var(--read-done-line);
+}
+
+.read-typebar{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin:10px 0;
+}
+@media(max-width:760px){
+  .read-header{margin-bottom:8px}
+  .bible-verse{grid-template-columns:28px 1fr; grid-template-areas:"num words" ". note"}
+  .bible-verse .num{grid-area:num}
+  .bible-verse .words{grid-area:words}
+  .bible-verse .verse-note-action{grid-area:note; justify-self:start; margin-top:4px}
+}
+
+.read-select-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:4px;
+  cursor:default;
+  pointer-events:none;
+}
+.read-select-heading h3{pointer-events:none}
+.chaptergrid .ch-btn{cursor:pointer;pointer-events:auto}
+
+/* Read UI v31 */
+.ch-grid-fold{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:8px 12px 12px;
+  background:var(--soft);
+}
+.ch-grid-summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-weight:600;
+  color:var(--navy);
+  padding:6px 0;
+  user-select:none;
+}
+.ch-grid-summary::-webkit-details-marker{display:none}
+.ch-grid-fold[open] .ch-grid-summary{margin-bottom:8px}
+
+.chapter-complete-bar{
+  margin:12px 0;
+  padding:12px 14px;
+  border-radius:12px;
+  background:var(--read-done-bg, #e6f2ea);
+  border:1px solid var(--read-done-line, #9ec9ad);
+}
+.chapter-complete-bar.hidden,
+.chapter-complete-bar[hidden]{display:none !important}
+.ccb-msg{margin:0 0 10px;color:var(--read-done, #2f6b45)}
+.ccb-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ccb-primary{
+  background:var(--navy);
+  color:#fff;
+  border:1px solid var(--navy);
+  min-height:44px;
+  padding:10px 14px;
+  border-radius:10px;
+  font-weight:600;
+}
+
+/* Focus: full width text only */
+body.focus-read .app{display:block}
+body.focus-read aside,
+body.focus-read .bottom-nav,
+body.focus-read #readPlanBar,
+body.focus-read #readSelectCard,
+body.focus-read .read-header-actions,
+body.focus-read .read-typebar,
+body.focus-read #readDock{display:none !important}
+body.focus-read #read{
+  max-width:42rem;
+  margin:0 auto;
+  padding:12px 16px 40px;
+}
+body.focus-read #read .read-header .h1{font-size:1.25rem}
+body.focus-read #bibleText{
+  font-size:1.08em;
+  max-width:none;
+}
+body.focus-read main{
+  padding-bottom:24px !important;
+}
+
+/* Header / card spacing tokens */
+#read .read-header{margin-bottom:14px}
+#read .card{margin-bottom:14px}
+#read .card:last-child{margin-bottom:0}
+#read .bible-verse{padding:12px 10px}
+body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode main{padding-bottom:130px}#selectModeBtn.on{background:var(--gold);color:#fff}
+
+/* Optional account and administrator surfaces */
+.account-entry{padding:12px 12px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.account-button{width:100%;min-height:42px;font-weight:700}
+.account-entry .small{margin:6px 2px 0;line-height:1.4}
+.admin-table-wrap{width:100%;overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+.admin-table th,.admin-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.admin-table th{color:var(--navy);font-weight:700;background:var(--soft)}
+#accountModal input{box-sizing:border-box}
+#accountMessage.error,.error{color:#b42318}
+#admin .metric{font-size:26px;font-weight:700;color:var(--navy);margin-top:5px}
+@media(max-width:760px){.account-entry{padding:8px 10px}.account-entry .small{font-size:11px}}

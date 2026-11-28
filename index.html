@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b43"><title>말씀의 길</title>
+<meta name="description" content="가톨릭 성경 통독·매일미사·묵상 노트. 한국천주교주교회의 성경과 함께하는 말씀의 길.">
+<meta property="og:title" content="말씀의 길 — 가톨릭 성경 통독">
+<meta property="og:description" content="통독 계획, 순례의 증표, 매일미사, 묵상 노트">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#172b43">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="말씀의 길">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="/css/app.css">
+<script src="/js/vendor/chart.umd.min.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<div class="app"><aside><div class="brand">말씀의 길<small>가톨릭 성경 통독</small></div>
+<div class="account-entry">
+  <button type="button" id="accountButton" class="alt account-button" onclick="cloudAccount&&cloudAccount.openAccount()">
+    <span id="accountButtonLabel">기록 동기화 · 로그인</span>
+  </button>
+  <p class="small muted" id="accountButtonHint">가입 없이 바로 이용할 수 있습니다.</p>
+</div>
+<nav class="nav" aria-label="사이드 메뉴">
+<button type="button" class="active" data-v="home" aria-current="page">오늘의 통독</button>
+<button type="button" data-v="missa">오늘의 말씀</button>
+<button type="button" data-v="notes">묵상 노트</button>
+<button type="button" data-v="badges">통독 인증</button>
+<button type="button" data-v="stats">통독 통계</button>
+<button type="button" data-v="admin" id="adminNavButton" class="hidden">관리자</button>
+<button type="button" data-v="settings">환경 설정</button>
+</nav>
+</aside>
+<main id="main">
+<section id="home">
+<div class="eyebrow">DAILY SCRIPTURE JOURNEY</div>
+<div class="h1">오늘의 통독</div>
+<p class="muted" id="today"></p>
+
+<!-- ① 오늘 할 일 (Primary CTA) -->
+<div class="card home-cta-primary" id="homeTodayCta"></div>
+
+<!-- ② 통독 계획 만들기 -->
+<div class="card home-plan-create" id="homePlanShortcut">
+  <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <b style="color:var(--navy)">통독 계획 만들기</b>
+      <p class="small muted" style="margin:4px 0 0">새 계획을 만들거나 저장된 계획을 편집합니다.</p>
+    </div>
+    <button type="button" class="alt" onclick="view('plan')">통독 계획 만들기</button>
+  </div>
+</div>
+
+<p class="muted small" id="homeHint" style="margin:16px 0 8px">진행 중인 통독 계획 · 최대 4개</p>
+
+<!-- ③ 진행 중 계획 카드 -->
+<div id="homePlanList" class="home-plan-list"></div>
+
+<!-- ④ 출처 고지 -->
+<div class="home-source">
+  <p class="small muted" style="margin:0">본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a> · 개인 통독·묵상 목적</p>
+</div>
+</section>
+<section id="missa" class="hidden"><div class="eyebrow">매일미사</div><div class="h1">오늘의 말씀</div>
+<p class="muted">가톨릭인터넷 굿뉴스의 한국어 매일미사를 날짜별로 읽을 수 있습니다.</p>
+<div class="card">
+  <div class="missa-toolbar">
+    <button type="button" class="alt" id="missaPrev" onclick="moveMissaDate(-1)" aria-label="이전 날짜">이전</button>
+    <select id="missaDate" aria-label="매일미사 날짜 선택" onchange="loadMissa(this.value)"><option>날짜 목록을 불러오는 중…</option></select>
+    <button type="button" class="alt" id="missaNext" onclick="moveMissaDate(1)" aria-label="다음 날짜">다음</button>
+    <button type="button" id="missaToday" onclick="loadMissa()">오늘</button>
+  </div>
+  <p id="missaStatus" class="small missa-status" role="status" aria-live="polite" style="margin:10px 0 0">매일미사를 불러오는 중…</p>
+  <button type="button" id="missaRetry" class="alt hidden" style="margin-top:8px" onclick="loadMissa(currentMissaDate||undefined)">다시 불러오기</button>
+</div>
+<div id="missaContent" class="hidden">
+  <div class="card"><p id="missaDateLabel" class="small muted" style="margin:0 0 5px"></p><h2 id="missaHeading" class="missa-title"></h2></div>
+  <div id="missaReadings"></div>
+  <div class="card"><p class="small muted" style="margin:0">본문 출처: <a href="https://maria.catholic.or.kr/mobile/missa/missa_list.asp" target="_blank" rel="noopener">가톨릭인터넷 굿뉴스 매일미사</a>. 본문은 온라인에서만 불러오며 이 앱에 저장하지 않습니다.</p></div>
+</div>
+</section>
+<section id="read" class="hidden">
+<div class="read-header">
+  <div>
+    <div class="eyebrow">BIBLE READER</div>
+    <div class="h1" style="margin-bottom:6px">성경 읽기</div>
+    <p class="muted" id="readerTitle" style="margin:0">한국천주교주교회의 성경 본문</p>
+  </div>
+  <div class="read-header-actions">
+    <button type="button" class="alt" id="btnBackHome" onclick="exitReading('home')">오늘의 통독</button>
+    <button type="button" class="alt" id="btnBackPlan" onclick="exitReading('plan')">통독 계획</button>
+  </div>
+</div>
+
+<div class="card" id="readPlanBar">
+  <div id="readPlanMeta" class="small muted">통독 계획을 선택하면 진도 미리보기가 표시됩니다.</div>
+  <div id="readPlanPreview" style="margin-top:12px"></div>
+</div>
+
+<div class="card read-select-card" id="readSelectCard">
+  <div class="read-select-heading">
+    <h3 style="margin:0">성경 본문 선택</h3>
+    <span class="small muted" id="readSelectSummaryMeta">책 · 장</span>
+  </div>
+  <p class="small muted" id="readScopeHint" style="margin:10px 0 8px">완료·미완료 색의 <b>장 번호</b>를 누르면 해당 본문을 자세히 봅니다.</p>
+  <div class="row read-select-row">
+    <label>성경 <select id="verseBook" onchange="selectBook(+this.value)"></select></label>
+    <label id="chapterUnitLabel">장 <select id="verseChapter" onchange="selectChapter(+this.value)"></select></label>
+  </div>
+  <div class="row read-select-tools" style="margin-top:8px">
+    <button type="button" class="alt" onclick="loadChapter(true)">본문 새로 불러오기</button>
+    <button type="button" class="alt" id="prefetchBtn" onclick="prefetchBook()">이 책 전체 내려받기</button>
+    <button type="button" class="alt" onclick="jumpToFirstUnread()" id="btnJumpUnread">안 읽은 장으로</button>
+  </div>
+  <details class="ch-grid-fold" id="chapterGridFold">
+    <summary class="ch-grid-summary">
+      <span>장 목록 (완료·미완료)</span>
+      <span class="small muted" id="chapterGridFoldMeta">펼쳐서 선택</span>
+    </summary>
+    <div id="chapterGrid" class="chaptergrid" role="list" aria-label="장 선택"></div>
+    <p class="small muted" id="chapterGridHint" style="margin:8px 0 0">
+      장 번호를 누르면 본문을 봅니다.
+      <span class="ch-legend"><i class="ch-dot done"></i>완료</span>
+      <span class="ch-legend"><i class="ch-dot part"></i>일부</span>
+      <span class="ch-legend"><i class="ch-dot todo"></i>미완료</span>
+    </p>
+  </details>
+  <div class="read-progress-wrap">
+    <div class="small" id="chapterProgress"></div>
+    <div class="progress read-ch-progress" id="readChProgressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span style="width:0%"></span></div>
+  </div>
+  <div class="row read-nav-row">
+    <button type="button" class="alt" id="btnPrevCh" onclick="moveChapter(-1)">← 이전 장</button>
+    <button type="button" id="btnMarkCh" onclick="markChapter()">이 장 완료</button>
+    <button type="button" class="alt" id="btnNextCh" onclick="moveChapter(1)">다음 장 →</button>
+  </div>
+  <div id="chapterStatus" class="small read-status" role="status">본문을 불러올 준비가 되었습니다.</div>
+</div>
+<div class="read-typebar" id="readTypeBar">
+  <button type="button" class="alt" onclick="nudgeFont(-1)" aria-label="글자 작게">A−</button>
+  <button type="button" class="alt" onclick="nudgeFont(1)" aria-label="글자 크게">A+</button>
+  <button type="button" class="alt" onclick="cycleLineHeight()" aria-label="줄 간격">줄간격</button>
+  <button type="button" class="alt" id="focusModeBtnDock" onclick="toggleFocusMode()">집중</button>
+</div>
+<div class="read-dock" id="readDock">
+  <button type="button" class="alt" onclick="moveChapter(-1)">이전</button>
+  <button type="button" id="btnMarkChDock" onclick="markChapter()">완료</button>
+  <button type="button" class="alt" onclick="moveChapter(1)">다음</button>
+</div>
+<div class="card"><div class="row" style="justify-content:space-between"><h3 id="chapterHeading">성경 본문</h3><div class="row"><button type="button" class="alt" id="focusModeBtn" onclick="toggleFocusMode()">본문 집중</button><button type="button" class="alt" id="selectModeBtn" onclick="toggleSelectMode()">구절 선택</button><span class="small muted">글자·글꼴은 <button type="button" class="alt" style="padding:2px 8px;font-size:12px" onclick="view('settings')">환경 설정</button>에서 바꿀 수 있습니다.</span></div></div><div id="selectHint" class="notice hidden" style="margin:10px 0">본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 카드 만들기 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><button type="button" class="alt" onclick="selectAllVerses()">전체</button><button type="button" onclick="doCopyVerses()">복사</button><button type="button" class="alt" onclick="openSelectedVerseCard()">카드</button><button type="button" class="alt" onclick="openSelectedVerseNote()">구절 묵상</button><button type="button" class="alt" onclick="clearSelectMode()">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
+<div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div><p class="small">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p></div>
+<p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
+<section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><div class="h1">나만의 통독 계획</div>
+
+<div class="card">
+<p class="muted">① 통독 이름 설정 → ② 통독 범위 → ③ 통독 시작일 → ④ 통독 기간 설정 순서로 진행한 뒤 계획을 저장합니다. 계획은 최대 4개까지 저장할 수 있습니다.</p>
+
+<div style="margin-top:14px">
+<div class="small" style="font-weight:600;color:var(--navy);margin-bottom:6px">1. 통독 이름 설정</div>
+<label style="display:block">통독 이름 <input type="text" id="planName" maxlength="50" placeholder="예: 2026 성경 완독" autocomplete="off" oninput="renderPlanCardPreview()" style="width:100%;max-width:320px"></label>
+<p class="small muted" style="margin:6px 0 0">이름을 입력하지 않으면 통독 범위 이름이 계획 이름으로 사용됩니다.</p>
+</div>
+
+<div style="margin-top:14px">
+<div class="small" style="font-weight:600;color:var(--navy);margin-bottom:6px">2. 통독 범위</div>
+<label style="display:block">범위/순서
+<select id="planType" onchange="onPlanTypeChange()" style="width:100%;max-width:320px">
+<option value="all">전체통독</option>
+<option value="custom">연대기별</option>
+<option value="customBooks">개별 선택</option>
+</select>
+</label>
+<div id="customPeriods" class="hidden" style="margin-top:12px">
+<p class="small muted">포함할 시대를 고르세요. 연대기 순서로 읽습니다.</p>
+<div id="periodChecks" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+</div>
+<div id="customBooksPanel" class="hidden" style="margin-top:12px">
+<p class="small muted">포함할 책을 고르세요. (정경 순서)</p>
+<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+<button type="button" class="alt" onclick="selectAllCustomBooks(true)">전체 선택</button>
+<button type="button" class="alt" onclick="selectAllCustomBooks(false)">전체 해제</button>
+<button type="button" class="alt" onclick="selectAllCustomBooks('ot')">구약</button>
+<button type="button" class="alt" onclick="selectAllCustomBooks('nt')">신약</button>
+<button type="button" class="alt" onclick="selectAllCustomBooks('gospels')">복음서</button>
+<button type="button" class="alt" onclick="selectAllCustomBooks('psalms')">시편</button>
+</div>
+<div id="bookChecks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px;max-height:240px;overflow:auto;padding:4px"></div>
+</div>
+<div id="rangePreview" class="small hidden" style="margin-top:12px;padding:12px;border-radius:10px;background:#f7f4ed;border:1px solid var(--line)"></div>
+</div>
+
+<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+<div class="small" style="font-weight:600;color:var(--navy);margin-bottom:6px">3. 통독 시작일</div>
+<label>시작일 <input type="date" id="start" onchange="syncPeriodFromAuto();preview()"></label>
+</div>
+
+<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+<div class="small" style="font-weight:600;color:var(--navy);margin-bottom:6px">4. 통독 기간 설정 (자동배분 및 직접 입력 가능)</div>
+<div class="row" style="flex-wrap:wrap;gap:10px">
+<label>방식
+<select id="autoMode" onchange="onAutoModeChange()">
+<option value="days">총 일수</option>
+<option value="perDay">하루 분량</option>
+<option value="endDate">종료일</option>
+</select>
+</label>
+<label id="autoDaysWrap">일수 <input type="number" id="autoDays" min="7" max="2000" value="365" style="width:90px" onchange="syncPeriodFromAuto()"></label>
+<button type="button" id="skipSundayBtn" class="alt" aria-pressed="false" onclick="toggleSundaySkip()">주일 제외</button>
+<label class="small">진행 방식
+<select id="planPaceMode"><option value="fixed">목표일 고정</option><option value="flexible">여유 모드 (밀리면 종료일 조정)</option></select></label>
+<label class="small">읽기 순서
+<select id="planReadOrder"><option value="backlogFirst">밀린 분량 먼저</option><option value="todayFirst">오늘 분량 먼저</option><option value="mix">밀린 분량과 오늘 분량 섞기</option></select></label>
+<label id="autoPerDayWrap" class="hidden">하루 장 수 <input type="number" id="autoPerDay" min="1" max="50" value="3" style="width:70px" onchange="syncPeriodFromAuto()"></label>
+<label id="autoEndWrap" class="hidden">종료일 <input type="date" id="autoEnd" onchange="syncPeriodFromAuto()"></label>
+</div>
+<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">
+<button type="button" class="alt" onclick="autoPlanPreset('40')">40일</button>
+<button type="button" class="alt" onclick="autoPlanPreset('100')">100일</button>
+<button type="button" class="alt" onclick="autoPlanPreset('365')">1년</button>
+<button type="button" class="alt" onclick="autoPlanPreset('730')">2년</button>
+<button type="button" class="alt" onclick="autoPlanPreset('per:3')">하루 3장</button>
+<button type="button" class="alt" onclick="autoPlanPreset('per:5')">하루 5장</button>
+</div>
+<label class="hidden">기간<select id="days"><option>90</option><option>180</option><option selected>365</option><option>730</option><option value="customDays">직접 입력</option></select></label>
+<label id="customDaysWrap" class="hidden">일수 <input type="number" id="customDays" min="7" max="2000" value="365"></label>
+<p id="sundaySkipNotice" class="small muted hidden" style="margin:8px 0 0" aria-live="polite"></p>
+</div>
+
+<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+<div class="small" style="font-weight:600;color:var(--navy);margin-bottom:6px">미리보기 · 저장 (오늘의 통독 카드 미리보기)</div>
+<div id="preview" style="margin-top:8px"></div>
+<div id="autoPlanResult" class="small" style="margin-top:8px"></div>
+<details id="schedulePreviewDetails" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">저장 전 7일 일정 미리보기</summary><div id="planSchedulePreview" class="small" style="margin-top:8px"></div></details>
+<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+<button type="button" id="planSaveBtn" onclick="savePlan()">계획 저장</button><button type="button" id="cancelPlanEditBtn" class="alt hidden" onclick="cancelPlanEdit()">편집 취소</button>
+</div>
+</div>
+</div>
+
+<div class="card" style="margin-top:16px">
+<h3>저장된 통독 계획 <span class="small muted" id="planCountLabel">(0/4)</span></h3>
+<div id="savedPlansList"></div>
+<h3 style="margin-top:18px">완료한 통독 기록</h3><div id="completedPlansList"></div>
+</div>
+
+<div class="card" id="reminderCard">
+<h3>말씀 알림 (캘린더로 내보내기)</h3>
+<p class="small muted">통독 일정을 캘린더 파일(.ics)로 만들어 아이폰·구글 캘린더 등에 추가하면, 정해진 시각에 그날 읽을 분량이 알림으로 울립니다.</p>
+<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
+<label>계획 <select id="icsPlan"></select></label>
+<label>알림 시각 <input type="time" id="icsTime" value="07:00"></label>
+<label>미리 알림 <select id="icsAlarm"><option value="0">정각</option><option value="10">10분 전</option><option value="30">30분 전</option></select></label>
+<label>범위 <select id="icsRange"><option value="30">앞으로 30회</option><option value="90">앞으로 90회</option><option value="all">계획 끝까지</option></select></label>
+</div>
+<div class="row" style="margin-top:10px"><button type="button" onclick="exportPlanIcs()">캘린더 파일 만들기</button></div>
+<p class="small muted" id="icsHelp" style="margin-top:8px">파일을 열면 캘린더에 추가할 수 있습니다. 같은 계획으로 다시 만들어 추가하면 대부분의 캘린더 앱에서 같은 날짜의 일정이 중복되지 않고 갱신됩니다. 일정은 계획의 원래 날짜 기준이며, 알림 시각은 기기의 현재 시간대를 따릅니다.</p>
+</div>
+
+<div class="card" id="chronoInfoCard">
+<p class="small muted">연대기별은 아래 <b>12시대 핵심 본문</b>만 포함합니다. <b>전체 73권이 아닙니다.</b> 레위기·신명기·시편·예언서·서간 등은 빠져 있으니, 전체 통독은 범위에서 「전체통독」을 선택하세요. 창세기·열왕기 등은 장 단위로 시대가 나뉩니다.</p>
+<details id="chronoBookList" style="margin-top:8px">
+<summary style="cursor:pointer;font-weight:600;color:var(--navy)">연대기별 성경 목록 (12시대 · 일부 책만)</summary>
+<div class="small" style="margin-top:10px;line-height:1.55">
+<p><b style="color:#0d9488">1. 초기 세계</b> (창조와 인류의 시작) — 창세기 1–11장</p>
+<p><b style="color:#6b21a8">2. 성조 시대</b> (아브라함과 계약) — 창세기 12–50장</p>
+<p><b style="color:#dc2626">3. 이집트와 탈출</b> (해방과 구원) — 탈출기</p>
+<p><b style="color:#a16207">4. 광야 생활</b> (약속의 땅을 향한 여정) — 민수기</p>
+<p><b style="color:#16a34a">5. 정복과 판관 시대</b> (약속의 땅 정착) — 여호수아기 · 판관기</p>
+<p><b style="color:#7c3aed">6. 왕국 시대</b> (이스라엘 왕국의 전성기) — 사무엘기 · 열왕기 상권 1–11장</p>
+<p><b style="color:#1f2937">7. 분열 왕국</b> (왕국의 분열과 쇠퇴) — 열왕기 상권 12장 – 열왕기 하권 16장</p>
+<p><b style="color:#0ea5e9">8. 유배 시대</b> (바빌론 유배와 상실) — 열왕기 하권 17–25장</p>
+<p><b style="color:#eab308">9. 귀환 시대</b> (고향으로 돌아오다) — 에즈라기 · 느헤미야기</p>
+<p><b style="color:#ea580c">10. 마카베오 항쟁</b> (신앙과 율법을 지키기 위한 투쟁) — 마카베오기 상·하권</p>
+<p><b style="color:#ca8a04">11. 메시아의 성취</b> (예수 그리스도 안에서 이루어진 구원) — 루카 복음서</p>
+<p><b style="color:#64748b">12. 교회 시대</b> (성령과 교회의 탄생) — 사도행전</p>
+</div>
+</details>
+</div>
+</section>
+<section id="notes" class="hidden">
+<div class="eyebrow">LECTIO DIVINA</div>
+<div class="h1">묵상 노트</div>
+<p class="muted">오늘의 묵상과 성경 구절 묵상을 기록하고, 저장된 기록을 한곳에서 관리합니다.</p>
+
+<div class="card notes-meditation-card">
+  <b style="color:var(--navy);display:block;margin-bottom:8px">오늘의 묵상</b>
+  <p class="small muted" style="margin:0 0 10px">날짜·구절·묵상·실천 다짐을 남깁니다.</p>
+  <label>날짜 <input type="date" id="ndate"></label>
+  <p style="margin-top:8px"><input id="verse" placeholder="성경 구절 예: 창세기 1,1" style="width:100%" readonly></p>
+  <button type="button" class="alt" onclick="chooseVerseForNote()">성경 구절 선택</button>
+  <div id="noteVersePreview" class="notice small" style="margin-top:8px">아직 선택한 성경 구절이 없습니다.</div>
+  <label>말씀과 묵상</label>
+  <textarea id="reflection"></textarea>
+  <p><label>실천 다짐</label></p>
+  <textarea id="resolution"></textarea>
+  <p style="margin-top:10px"><button type="button" onclick="saveNote()">묵상 저장</button></p>
+</div>
+
+
+<div class="card notes-line-card" id="verseMeditationSection">
+  <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+    <b style="color:var(--navy)">구절 묵상</b>
+  </div>
+  <p class="small muted" style="margin:6px 0 0">성경 읽기에서 구절을 선택하고, 말씀과 함께 메모를 남긴 기록입니다.</p>
+  <div id="verseMeditationList" style="margin-top:12px"></div>
+</div>
+
+<div class="card">
+  <h3 style="margin:0">저장한 기록 <span class="small muted" id="noteCount"></span></h3>
+  <div class="row" style="margin-top:10px">
+    <input id="noteSearch" type="search" placeholder="구절·내용 검색" oninput="renderNotes()" style="flex:1;min-width:140px">
+    <select id="noteSort" onchange="renderNotes()">
+      <option value="new">최신순</option>
+      <option value="upd">수정일순</option>
+      <option value="old">오래된순</option>
+    </select>
+  </div>
+  <div class="row" id="noteChips" style="margin-top:8px;gap:6px">
+    <button type="button" class="alt chip on" data-f="all" onclick="setNoteFilter('all')">전체</button>
+    <button type="button" class="alt chip" data-f="verse" onclick="setNoteFilter('verse')">구절 묵상</button>
+    <button type="button" class="alt chip" data-f="note" onclick="setNoteFilter('note')">오늘의 묵상</button>
+  </div>
+  <div id="noteList" style="margin-top:10px"></div>
+</div>
+</section>
+
+
+<section id="badges" class="hidden">
+  <div class="eyebrow">SIGNS ALONG THE WAY</div>
+  <div class="h1">순례의 증표</div>
+  <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 같은 길을 다시 걸으면 순례 횟수가 쌓입니다.</p>
+  <div class="card parchment-card">
+    <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+      <h3 style="margin:0">나의 증표함</h3>
+      <span class="small muted" id="badgeSummary">획득 0 · 전체 12</span>
+    </div>
+    <div class="row" id="badgeTabs" style="margin-top:12px;gap:6px;flex-wrap:wrap">
+      <button type="button" class="alt chip on" data-badge-tab="range" onclick="setBadgeTab('range')">범위 증표</button>
+      <button type="button" class="alt chip" data-badge-tab="book" onclick="setBadgeTab('book')">권별 증표 (73)</button>
+    </div>
+    <div id="badgeNear" class="badge-near hidden" style="margin-top:12px"></div>
+    <div id="badgeGrid" class="badge-grid" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">안내</h3>
+    <p class="small muted" style="margin:0;line-height:1.55">
+      · 완료 기준은 이 기기에 기록된 <b>장 단위 읽음</b>입니다 (계획 삭제와 무관).<br>
+      · 연대기 증표는 앱의 12시대 범위에 포함된 장들을 모두 읽었을 때 수여됩니다.<br>
+      · 증표를 누르면 문장·완료일·횟수를 보고, 마음에 남는 문장을 공유할 수 있습니다.
+    </p>
+  </div>
+</section>
+
+<section id="stats" class="hidden"><div class="eyebrow">YOUR JOURNEY</div><div class="h1">통독 통계</div>
+<p class="muted" id="planProgressLabel">진행 중인 계획별 통계와, 지금까지의 전체 누적 통독 통계를 나란히 확인합니다.</p>
+
+<div class="card stats-section">
+  <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+    <h3 style="margin:0">1. 진행 중인 통독 계획</h3>
+    <span class="small muted">계획마다 독립된 진도</span>
+  </div>
+  <div id="planItemProgress" class="stats-plan-list" style="margin-top:12px"></div>
+</div>
+
+<div class="card stats-section">
+  <h3 style="margin:0 0 8px">이번 주 통독 요약</h3><div id="weeklySummary" class="small muted">기록을 계산하는 중입니다.</div>
+</div>
+<div class="card stats-section" id="backupStatusCard">
+  <h3 style="margin:0 0 8px">백업 상태</h3><div id="backupReminder" class="small muted"></div>
+</div>
+<div class="card stats-section">
+  <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+    <h3 style="margin:0">2. 전체 누적 통독 통계</h3>
+    <span class="small muted">계획 삭제 후에도 유지 · 백업 포함</span>
+  </div>
+
+  <div class="stats-overview" style="margin-top:14px">
+    <div class="stats-ring-wrap">
+      <div class="stats-ring" id="overallRing" style="--pct:0" aria-hidden="true">
+        <div class="stats-ring-inner">
+          <div class="metric" id="sPct">0%</div>
+          <div class="small muted">전체 장 기준</div>
+        </div>
+      </div>
+      <p class="small muted" style="margin:8px 0 0;text-align:center" id="overallRingCaption">0 / 0장</p>
+    </div>
+    <div class="grid stats-metrics">
+      <div class="card soft-card">완료 장<div class="metric" id="sDone">0</div><div class="small muted">장 단위 완료</div></div>
+      <div class="card soft-card">읽은 절<div class="metric" id="sVerses">0</div><div class="small muted">절 표시 합계</div></div>
+      <div class="card soft-card">기록한 책<div class="metric" id="sBooks">0</div><div class="small muted">절·장 기록이 있는 책</div></div>
+      <div class="card soft-card">묵상·한 줄<div class="metric" id="sNotes">0</div><div class="small muted">노트 전체</div></div>
+      <div class="card soft-card">누적 계획-장<div class="metric" id="sCumPlanCh">0</div><div class="small muted">계획별 완료 합</div></div>
+      <div class="card soft-card">고유 완료 장<div class="metric" id="sCumUnique">0</div><div class="small muted">중복 제거</div></div>
+    </div>
+  </div>
+
+  <div class="stats-otnt" style="margin-top:18px">
+    <h3 class="stats-subh">구약 · 신약 진도</h3>
+    <div id="testamentProgress" class="stats-otnt-bars"></div>
+    <div class="stats-otnt-charts">
+      <div class="stats-otnt-chart">
+        <div class="small muted" style="text-align:center;margin-bottom:6px">구약</div>
+        <div style="position:relative;height:150px"><canvas id="otChart" aria-label="구약 진도 차트"></canvas></div>
+      </div>
+      <div class="stats-otnt-chart">
+        <div class="small muted" style="text-align:center;margin-bottom:6px">신약</div>
+        <div style="position:relative;height:150px"><canvas id="ntChart" aria-label="신약 진도 차트"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="hidden"><span id="sChapters">0</span></div>
+
+  <details id="chartDetails" style="margin-top:16px">
+    <summary style="cursor:pointer;font-weight:600;color:var(--navy);list-style:none;display:flex;justify-content:space-between;align-items:center">
+      <span>시대 · 책별 차트</span><span class="small muted">접기/펼치기</span>
+    </summary>
+    <div style="margin-top:14px">
+      <h3 style="margin:0 0 8px;font-size:15px">12시대 진도</h3>
+      <div style="position:relative;height:260px"><canvas id="periodChart" aria-label="12시대 진도 차트"></canvas></div>
+      <div id="periodProgress" class="small" style="margin-top:8px"></div>
+      <h3 style="margin:18px 0 8px;font-size:15px">책별 완료 상위</h3>
+      <div style="position:relative;height:220px"><canvas id="bookChart" aria-label="책별 완료율 차트"></canvas></div>
+    </div>
+  </details>
+
+  <details style="margin-top:14px">
+    <summary style="cursor:pointer;font-weight:600;color:var(--navy)">책별 장·절 상세</summary>
+    <div id="verseHistory" class="small" style="margin-top:10px"></div>
+  </details>
+</div>
+
+</section>
+
+<section id="admin" class="hidden">
+  <div class="eyebrow">ADMINISTRATION</div>
+  <div class="h1">사용자 관리</div>
+  <p class="muted">계정 가입과 앱 이용 현황을 확인합니다. 개인 묵상 내용은 관리자 통계에 표시하지 않습니다.</p>
+  <div class="row" style="justify-content:flex-end;margin-bottom:10px"><button type="button" class="alt" onclick="cloudAccount&&cloudAccount.renderAdmin(true)">통계 새로고침</button></div>
+  <div class="grid stats-metrics" id="adminMetrics">
+    <div class="card"><div class="small muted">전체 가입자</div><div class="metric" id="adminTotalUsers">—</div></div>
+    <div class="card"><div class="small muted">오늘 활동</div><div class="metric" id="adminActiveToday">—</div></div>
+    <div class="card"><div class="small muted">최근 7일 활동</div><div class="metric" id="adminActive7d">—</div></div>
+    <div class="card"><div class="small muted">최근 30일 활동</div><div class="metric" id="adminActive30d">—</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">최근 가입 및 이용 현황</h3><span class="small muted">개인 묵상 내용 제외</span></div>
+    <div id="adminUserList" style="margin-top:12px"><p class="small muted">관리자 권한 확인 후 표시됩니다.</p></div>
+  </div>
+</section>
+
+<section id="settings" class="hidden">
+  <div class="eyebrow">PREFERENCES</div>
+  <div class="h1">환경 설정</div>
+  <p class="muted">성경 본문 표시, 데이터 백업·기기 동기화를 한곳에서 관리합니다.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">화면 테마</h3>
+    <p class="small muted">다크 모드는 제공하지 않습니다. 라이트 또는 기기 시스템 설정만 선택할 수 있습니다.</p>
+    <label class="small" style="display:block;margin-top:10px">테마
+      <select id="themePrefSelect" onchange="setThemePref(this.value)">
+        <option value="light">라이트</option>
+        <option value="system">시스템 설정</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">성경 읽기 · 텍스트</h3>
+    <p class="small muted">읽기 화면의 글자 크기·글꼴·줄 간격 기본값입니다. 읽기 중에도 하단 바로 조절할 수 있습니다.</p>
+    <div class="row" style="flex-wrap:wrap;gap:12px;margin-top:10px">
+      <label>글자 크기
+        <select id="fontSize" onchange="applyTextStyle()">
+          <option value="14">14</option><option value="16">16</option>
+          <option value="18" selected>18</option><option value="20">20</option>
+          <option value="22">22</option><option value="24">24</option>
+          <option value="26">26</option><option value="28">28</option>
+          <option value="32">32</option>
+        </select> px
+      </label>
+      <label>글꼴
+        <select id="fontFamily" onchange="applyTextStyle()">
+          <option value="'Noto Serif KR',serif">명조체</option>
+          <option value="'Noto Sans KR',sans-serif">고딕체</option>
+          <option value="serif">기본 명조</option>
+          <option value="sans-serif">기본 고딕</option>
+        </select>
+      </label>
+      <label>줄 간격
+        <select id="lineHeight" onchange="applyTextStyle()">
+          <option value="1.6">좁게</option>
+          <option value="2.05" selected>보통</option>
+          <option value="2.4">넓게</option>
+          <option value="2.8">아주 넓게</option>
+        </select>
+      </label>
+      <label style="display:flex;align-items:center;gap:6px">
+        <input type="checkbox" id="hideNotes" onchange="toggleNotes()"> 각주 번호 숨기기
+      </label>
+    </div>
+  </div>
+
+<div class="card"><h3>데이터 백업 · 기기 간 동기화 (선택)</h3>
+<p class="small muted">진도·노트·계획은 기본적으로 이 기기 브라우저에만 저장됩니다. 아래 방법으로 다른 기기와 옮기거나 백업할 수 있습니다.</p>
+<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+<button class="alt" onclick="exportData()">JSON 내보내기</button>
+<label class="alt" style="display:inline-block;padding:10px 14px;cursor:pointer;border-radius:8px;background:var(--soft-2)">JSON 가져오기<input type="file" id="importFile" accept="application/json,.json" onchange="importData(event)" style="display:none"></label>
+<button class="alt" onclick="copySyncCode()">동기화 코드 복사</button>
+</div>
+<div class="row" style="margin-top:10px">
+<input type="text" id="syncCodeIn" placeholder="다른 기기에서 복사한 동기화 코드 붙여넣기" style="flex:1;min-width:200px">
+<button onclick="applySyncCode()">코드로 복원</button>
+</div>
+<p id="syncStatus" class="small" style="margin-top:8px"></p>
+<p class="small muted">· <b>JSON 파일</b>: 완전한 백업/복원 (권장)<br>· <b>동기화 코드</b>: 압축된 텍스트로 메신저 등에 붙여 넣어 옮길 수 있습니다. 데이터가 많으면 길어질 수 있습니다.<br>· 가져오기/복원 전에 현재 데이터를 자동으로 보관합니다. 문제가 있으면 <button type="button" class="alt" style="padding:2px 8px;font-size:12px" onclick="if(downloadRecoverySnapshot()){if($('syncStatus'))$('syncStatus').textContent='복구 백업 파일을 다운로드했습니다.';}else{if($('syncStatus'))$('syncStatus').textContent='보관된 복구 백업이 없습니다.';}">이전 데이터 내려받기</button> 로 되돌릴 수 있습니다.</p>
+</div>
+</section>
+
+
+</main>
+<div class="modal hidden" id="accountModal" onclick="if(event.target===this)cloudAccount.closeAccount()" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" style="max-width:440px">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><div class="eyebrow">OPTIONAL ACCOUNT</div><h2 id="accountModalTitle" style="margin:4px 0;color:var(--navy)">기록 동기화</h2></div>
+      <button type="button" class="alt" onclick="cloudAccount.closeAccount()">닫기</button>
+    </div>
+    <p class="small muted">회원가입 없이 계속 사용할 수 있습니다. 계정을 연결하면 통독 진도와 묵상 기록을 다른 기기에서도 이어볼 수 있습니다.</p>
+    <div id="accountSignedOut">
+      <label for="accountEmail" class="small" style="display:block;margin:12px 0 5px">이메일 주소</label>
+      <input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com" style="width:100%">
+      <button type="button" id="accountSendLink" style="width:100%;margin-top:10px" onclick="cloudAccount.sendMagicLink()">로그인 링크 받기</button>
+      <p id="accountMessage" class="small muted" role="status" aria-live="polite" style="margin-top:10px">이메일로 전송된 링크를 누르면 계정이 연결됩니다.</p>
+    </div>
+    <div id="accountSignedIn" class="hidden">
+      <div class="notice" style="margin:12px 0"><b id="accountUserEmail"></b><p class="small" id="accountSyncStatus" style="margin:5px 0 0">로그인되어 있습니다.</p></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button type="button" onclick="cloudAccount.syncNow()">지금 동기화</button>
+        <button type="button" class="alt hidden" id="adminAccountShortcut" onclick="cloudAccount.closeAccount();view('admin')">관리자 화면</button>
+        <button type="button" class="alt" onclick="cloudAccount.signOut()">로그아웃</button>
+      </div>
+      <p class="small muted" style="margin-top:10px">로그아웃해도 이 기기에 저장된 기록은 삭제되지 않습니다.</p>
+    </div>
+    <p class="small muted" style="border-top:1px solid var(--line);padding-top:10px;margin-top:14px">동기화는 본인이 계정을 연결한 경우에만 작동합니다. 묵상 내용은 관리자 통계에 공개되지 않습니다.</p>
+  </div>
+</div>
+<div class="modal hidden" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+  <div class="modal-box" style="max-width:420px">
+    <p class="eyebrow">말씀의 길</p>
+    <h2 id="onboardTitle" style="margin:6px 0 10px;color:var(--navy)">무엇을 시작하시겠어요?</h2>
+    <p class="small muted">가톨릭 성경 통독·매일미사·묵상을 위한 길잡이입니다.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+      <button type="button" onclick="finishOnboard('plan')">통독 계획 세우기</button>
+      <button type="button" class="alt" onclick="finishOnboard('missa')">오늘의 말씀(미사) 보기</button>
+      <button type="button" class="alt" onclick="finishOnboard('notes')">묵상 노트 열기</button>
+      <button type="button" class="alt" onclick="finishOnboard('home')">그냥 둘러보기</button>
+    </div>
+  </div>
+</div>
+<div class="modal hidden" id="appDialog" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle">
+  <div class="modal-box" style="max-width:400px">
+    <h3 id="appDialogTitle" style="margin-top:0">알림</h3>
+    <p id="appDialogMessage" style="line-height:1.55"></p>
+    <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px">
+      <button type="button" class="alt hidden" id="appDialogCancel">취소</button>
+      <button type="button" id="appDialogOk">확인</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal hidden" id="badgeModal" role="dialog" aria-modal="true" aria-labelledby="badgeModalTitle">
+  <div class="modal-box badge-modal-box parchment-card">
+    <div class="badge-award-glow" aria-hidden="true"></div>
+    <div class="badge-seal" id="badgeModalSeal" aria-hidden="true">
+      <span id="badgeModalIcon">✦</span>
+    </div>
+    <p class="eyebrow" style="margin:10px 0 0;text-align:center">말씀의 길 · 순례의 증표</p>
+    <h2 id="badgeModalTitle" style="margin:6px 0 8px;text-align:center;color:var(--navy)"></h2>
+    <p id="badgeModalSentence" class="badge-sentence"></p>
+    <p class="small muted" id="badgeModalMeta" style="text-align:center;margin:10px 0 0"></p>
+    <div class="badge-progress-bar" id="badgeModalBarWrap" style="margin-top:14px"><span id="badgeModalBar"></span></div>
+    <div class="badge-share-panel">
+      <p class="small muted badge-share-hint">카드 이미지와 구절 문장을 함께 공유합니다.</p>
+      <div class="row badge-share-actions">
+        <button type="button" class="badge-share-primary" id="badgeShareBtn" onclick="shareBadge()">증표 공유</button>
+        <button type="button" class="alt" onclick="closeBadgeModal()">닫기</button>
+        <button type="button" class="alt" onclick="view('badges');closeBadgeModal()">증표함 보기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="주요 메뉴">
+  <button type="button" data-v="home" class="active" onclick="view('home')" aria-current="page"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.5 4 10.2V20h5.5v-5.5h5V20H20v-9.8L12 3.5z"/></svg><span class="nav-label">오늘</span></button>
+  <button type="button" data-v="missa" onclick="view('missa')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 2h2v4h4v2h-4v12h-2V8H7V6h4V2z"/></svg><span class="nav-label">말씀</span></button>
+  <button type="button" data-v="notes" onclick="view('notes')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h11l3 3v15H5V3zm10 2v2h2l-2-2zM7 10h10v2H7v-2zm0 4h10v2H7v-2zm0 4h7v2H7v-2z"/></svg><span class="nav-label">묵상</span></button>
+  <button type="button" data-v="badges" onclick="view('badges')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 9.5 8.5 3 9.2l5 4.4L6.5 20 12 16.8 17.5 20 16 13.6l5-4.4-6.5-.7L12 2z"/></svg><span class="nav-label">인증</span></button>
+  <button type="button" data-v="stats" onclick="view('stats')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 19h2V9H5v10zm6 0h2V5h-2v14zm6 0h2v-7h-2v7z"/></svg><span class="nav-label">통계</span></button>
+  <button type="button" data-v="settings" onclick="view('settings')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm8.1 2.1-1.2-.7.2-1.4-1.5-1.5-1.4.2-.7-1.2L14.3 5h-2.1l-.4 1.5-.7 1.2-1.4-.2-1.5 1.5.2 1.4-1.2.7L7 12.2v2.1l1.5.4 1.2.7-.2 1.4 1.5 1.5 1.4-.2.7 1.2.4 1.5h2.1l.4-1.5.7-1.2 1.4.2 1.5-1.5-.2-1.4 1.2-.7 1.5-.4v-2.1l-1.5-.4z"/></svg><span class="nav-label">설정</span></button>
+</nav>
+</div>
+<div class="modal hidden" id="cardModal" onclick="if(event.target===this)closeCard()" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="row" style="justify-content:space-between"><b id="cardModalTitle" style="color:var(--navy)">공유 카드</b><button type="button" class="alt" style="padding:6px 12px" onclick="closeCard()" aria-label="공유 카드 닫기">닫기</button></div>
+    <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+    <div class="row" id="cardThemes" style="gap:6px"></div>
+    <div class="row" style="margin-top:10px"><button type="button" onclick="saveCard()">이미지 저장·공유</button></div>
+    <p class="small muted" id="cardHint" style="margin-top:8px"></p>
+  </div>
+</div>
+<div class="modal hidden" id="verseNoteModal" onclick="if(event.target===this)closeVerseNote()" aria-hidden="true">
+  <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="verseNoteTitle">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><div class="eyebrow">VERSE MEDITATION</div><h2 id="verseNoteTitle" style="font:24px Georgia;color:var(--navy);margin:4px 0">구절 묵상</h2></div>
+      <button type="button" class="alt" style="padding:6px 12px" onclick="closeVerseNote()">닫기</button>
+    </div>
+    <div class="notice" style="margin:12px 0"><b id="verseNoteRef"></b><div id="verseNoteText" style="margin-top:5px;white-space:pre-wrap"></div></div>
+    <label for="verseNoteInput" class="small" style="display:block;margin-bottom:5px;color:var(--navy);font-weight:600">메모 · 구절 묵상</label>
+    <textarea id="verseNoteInput" maxlength="200" rows="3" placeholder="선택한 성경 구절을 읽고 떠오른 묵상이나 메모를 적어 보세요." oninput="updateVerseNoteCount()"></textarea>
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <span class="small muted">묵상 노트 · 구절 묵상에서 다시 볼 수 있습니다.</span><span class="small muted" id="verseNoteCount">0/200</span>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button type="button" class="alt" onclick="closeVerseNote()">취소</button>
+      <button type="button" onclick="saveVerseNote()">기록 저장</button>
+    </div>
+  </section>
+</div>
+<script src="/js/storage.js" defer></script>
+<script src="/js/cloud-account.js" defer></script>
+<script src="/js/data.js" defer></script>
+<script src="/js/badges.js" defer></script>
+<script src="/js/app.js" defer></script>
+</body>
+</html>
