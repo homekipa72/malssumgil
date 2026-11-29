@@ -579,12 +579,34 @@
       <button type="button" class="alt" onclick="cloudAccount.closeAccount()">닫기</button>
     </div>
     <p class="small muted">회원가입 없이 계속 사용할 수 있습니다. 계정을 연결하면 통독 진도와 묵상 기록을 다른 기기에서도 이어볼 수 있습니다.</p>
-    <div id="accountSignedOut">
-      <label for="accountEmail" class="small" style="display:block;margin:12px 0 5px">이메일 주소</label>
-      <input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com" style="width:100%">
-      <button type="button" id="accountSendLink" style="width:100%;margin-top:10px" onclick="cloudAccount.sendMagicLink()">로그인 링크 받기</button>
-      <p id="accountMessage" class="small muted" role="status" aria-live="polite" style="margin-top:10px">이메일로 전송된 링크를 누르면 계정이 연결됩니다.</p>
-    </div>
+   
+<div id="accountSignedOut">
+  <label for="accountEmail" class="small" style="display:block;margin:12px 0 5px">이메일 주소</label>
+  <input id="accountEmail" type="email" autocomplete="email"
+    placeholder="name@example.com" style="width:100%">
+
+  <label for="accountPassword" class="small" style="display:block;margin:12px 0 5px">비밀번호</label>
+  <input id="accountPassword" type="password" autocomplete="current-password"
+    placeholder="비밀번호 입력" style="width:100%">
+
+  <button type="button" id="accountPasswordLogin"
+    style="width:100%;margin-top:10px"
+    onclick="cloudAccount.signInWithPassword()">로그인</button>
+
+  <button type="button" class="alt" id="accountSendLink"
+    style="width:100%;margin-top:8px"
+    onclick="cloudAccount.sendMagicLink()">이메일 인증 링크 받기</button>
+
+  <button type="button" class="alt" id="accountPasswordReset"
+    style="width:100%;margin-top:8px"
+    onclick="cloudAccount.sendPasswordReset()">비밀번호 찾기</button>
+
+  <p id="accountMessage" class="small muted" role="status"
+    aria-live="polite" style="margin-top:10px">
+    기존 회원은 이메일과 비밀번호로 로그인할 수 있습니다.
+  </p>
+</div>
+
     <div id="accountSignedIn" class="hidden">
       <div class="notice" style="margin:12px 0"><b id="accountUserEmail"></b><p class="small" id="accountSyncStatus" style="margin:5px 0 0">로그인되어 있습니다.</p></div>
             <div class="row" style="flex-wrap:wrap">
