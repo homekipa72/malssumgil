@@ -631,6 +631,15 @@
         <button type="button" class="alt" onclick="cloudAccount.deleteAccount()" style="color:#b42318;border-color:#b42318">회원 탈퇴</button>
       </div>
       <p class="small muted" style="margin-top:10px">로그아웃해도 이 기기에 저장된 기록은 삭제되지 않습니다.</p>
+      
+<div style="margin:12px 0">
+  <label for="accountNewPassword" class="small" style="display:block;margin-bottom:5px">새 비밀번호 설정</label>
+  <input id="accountNewPassword" type="password" autocomplete="new-password"
+    minlength="8" placeholder="8자 이상" style="width:100%">
+  <button type="button" class="alt" style="width:100%;margin-top:8px"
+    onclick="cloudAccount.saveAccountPassword()">비밀번호 설정·변경</button>
+</div>
+
     </div>
     <p class="small muted" style="border-top:1px solid var(--line);padding-top:10px;margin-top:14px">동기화는 본인이 계정을 연결한 경우에만 작동합니다. 묵상 내용은 관리자 통계에 공개되지 않습니다.</p>
   </div>
