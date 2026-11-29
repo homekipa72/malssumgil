@@ -468,7 +468,44 @@ scheduleSyncRetry();
 
     adminFiltersBound = true;
   }
+async function renderAdminErrors() {
+  const list = $('adminErrorList');
+  const count = $('adminErrorCount');
 
+  if (!list || !count) return;
+
+  list.innerHTML = '<p class="small muted">오류 기록을 불러오는 중…</p>';
+
+  try {
+    const { data, error } = await client
+      .from('client_error_events')
+      .select('id, operation, error_code, created_at')
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+
+    const rows = Array.isArray(data) ? data : [];
+
+    count.textContent = rows.length + '건';
+
+    list.innerHTML = rows.length
+      ? '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>발생 시각</th><th>오류 종류</th><th>오류 코드</th></tr></thead><tbody>' +
+        rows.map((row) =>
+          '<tr><td>' + escapeHtml(formatDate(row.created_at)) +
+          '</td><td>' + escapeHtml(row.operation || '') +
+          '</td><td>' + escapeHtml(row.error_code || '-') +
+          '</td></tr>'
+        ).join('') +
+        '</tbody></table></div>'
+      : '<p class="small muted">저장된 오류 기록이 없습니다.</p>';
+
+  } catch (error) {
+    console.error('오류 기록 조회 오류:', error);
+    count.textContent = '조회 실패';
+    list.innerHTML = '<p class="small error">오류 기록을 불러오지 못했습니다. 테이블과 관리자 권한을 확인해 주세요.</p>';
+  }
+}
   async function renderAdmin(force) {
     if (!isAdmin || !client) {
       if (typeof window.toast === 'function') window.toast('관리자 권한이 필요합니다.');
@@ -505,7 +542,8 @@ scheduleSyncRetry();
 
       bindAdminFilters();
       renderAdminUserList();
-
+      await renderAdminErrors();
+      
       if (force) syncMessage = '관리자 통계를 새로고침했습니다.';
     } catch (error) {
       console.error('관리자 통계 조회 오류:', error);
