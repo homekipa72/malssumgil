@@ -402,6 +402,7 @@ scheduleSyncRetry();
     }
   }
 
+  
   async function signOut() {
     if (!client) return;
     const { error } = await client.auth.signOut();
@@ -413,61 +414,76 @@ scheduleSyncRetry();
     closeAccount();
   }
 
-  
-  let adminUsersCache = [];
-  let adminFiltersBound = false;
+  async function deleteAccount() {
+    if (!client || !currentUser) {
+      setMessage('로그인이 필요합니다.', true);
+      return;
+    }
 
-  function renderAdminUserList() {
-    const list = $('adminUserList');
-    if (!list) return;
+    const confirmed = window.confirm(
+      '회원 탈퇴를 진행하시겠습니까?\n\n' +
+      '서버에 저장된 계정과 해당 계정의 클라우드 기록이 삭제됩니다.\n' +
+      '이 기기에 저장된 통독 진도와 묵상 기록은 삭제하지 않습니다.\n\n' +
+      '중요한 기록은 먼저 JSON으로 백업해 주세요.'
+    );
 
-    const query = String(($('adminUserSearch') && $('adminUserSearch').value) || '').trim().toLocaleLowerCase('ko-KR');
-    const role = ($('adminRoleFilter') && $('adminRoleFilter').value) || 'all';
-    const verify = ($('adminVerifyFilter') && $('adminVerifyFilter').value) || 'all';
+    if (!confirmed) return;
 
-    const filtered = adminUsersCache.filter((u) => {
-      const haystack = [u.display_name, u.email].filter(Boolean).join(' ').toLocaleLowerCase('ko-KR');
-      const isUserAdmin = u.is_admin === true || u.role === 'admin';
-      const isVerified = !!u.email_confirmed;
+    const finalConfirm = window.prompt(
+      '정말 탈퇴하려면 아래에 탈퇴라고 입력하세요.'
+    );
 
-      return (!query || haystack.includes(query))
-        && (role === 'all' || (role === 'admin' ? isUserAdmin : !isUserAdmin))
-        && (verify === 'all' || (verify === 'yes' ? isVerified : !isVerified));
-    });
+    if (finalConfirm !== '탈퇴') {
+      setMessage('회원 탈퇴가 취소되었습니다.');
+      return;
+    }
 
-    const count = $('adminUserCount');
-    if (count) count.textContent = filtered.length.toLocaleString('ko-KR') + '명 표시 · 전체 ' + adminUsersCache.length.toLocaleString('ko-KR') + '명';
+    try {
+      setMessage('계정 삭제를 요청하고 있습니다.');
 
-    list.innerHTML = filtered.length
-      ? '<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>사용자</th><th>계정 권한</th><th>이메일 인증</th><th>가입일</th><th>최근 접속</th><th>최근 활동</th><th>활동 수(30일)</th></tr></thead><tbody>' + filtered.map((u) => {
-          const isUserAdmin = u.is_admin === true || u.role === 'admin';
-          const isVerified = !!u.email_confirmed;
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
 
-          return '<tr><td>' + escapeHtml(u.display_name || u.email || '이름 없음') +
-            '<div class="small muted">' + escapeHtml(u.email || '') +
-            '</div></td><td>' + (isUserAdmin ? '관리자' : '일반 사용자') +
-            '</td><td>' + (isVerified ? '인증 완료' : '미인증') +
-            '</td><td>' + escapeHtml(formatDate(u.created_at)) +
-            '</td><td>' + escapeHtml(formatDate(u.last_sign_in_at)) +
-            '</td><td>' + escapeHtml(formatDate(u.last_activity_at)) +
-            '</td><td>' + Number(u.events_30d || 0).toLocaleString('ko-KR') +
-            '</td></tr>';
-        }).join('') + '</tbody></table></div>'
-      : '<p class="small muted">조건에 맞는 사용자가 없습니다.</p>';
-  }
+      if (sessionError) throw sessionError;
 
-  function bindAdminFilters() {
-    if (adminFiltersBound) return;
+      const accessToken = sessionData &&
+        sessionData.session &&
+        sessionData.session.access_token;
 
-    ['adminUserSearch', 'adminRoleFilter', 'adminVerifyFilter'].forEach((id) => {
-      const el = $(id);
-      if (el) {
-        el.addEventListener(id === 'adminUserSearch' ? 'input' : 'change', renderAdminUserList);
+      if (!accessToken) {
+        throw new Error('로그인 정보를 확인할 수 없습니다. 다시 로그인해 주세요.');
       }
-    });
 
-    adminFiltersBound = true;
+      const response = await fetch('/api/account-delete', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + accessToken
+        }
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.error || '계정 삭제에 실패했습니다.');
+      }
+
+      await client.auth.signOut({ scope: 'local' });
+
+      currentUser = null;
+      isAdmin = false;
+      syncMessage = '이 기기에 저장된 기록은 그대로 보존됩니다.';
+      updateAccountUI();
+      closeAccount();
+
+      window.alert(
+        '회원 탈퇴가 완료되었습니다.\n' +
+        '이 기기에 저장된 통독 진도와 묵상 기록은 유지됩니다.'
+      );
+    } catch (error) {
+      setMessage(error.message || '회원 탈퇴를 처리하지 못했습니다.', true);
+    }
   }
+
 async function renderAdminErrors() {
   const list = $('adminErrorList');
   const count = $('adminErrorCount');
@@ -588,7 +604,7 @@ async function renderAdminErrors() {
   }
 
   window.cloudAccount = {
-    openAccount, closeAccount, sendMagicLink, signOut, syncNow, renderAdmin,
+    openAccount, closeAccount, sendMagicLink, signOut, deleteAccount, syncNow, renderAdmin,
     trackEvent,
     get user() { return currentUser; },
     get isAdmin() { return isAdmin; },
