@@ -656,10 +656,22 @@ async function renderAdminErrors() {
       const { data, error } = await client.auth.getSession();
       if (error) throw error;
       await onSessionChanged(data.session && data.session.user);
-      client.auth.onAuthStateChange((_event, session) => {
-        // Supabase recommends keeping auth callbacks synchronous; defer database work.
-        setTimeout(() => { onSessionChanged(session && session.user); }, 0);
-      });
+      
+client.auth.onAuthStateChange((event, session) => {
+  // 인증 상태 변경 후 데이터 처리는 콜백 밖에서 실행합니다.
+  setTimeout(async () => {
+    await onSessionChanged(session && session.user);
+
+    if (event === 'PASSWORD_RECOVERY') {
+      openAccount();
+      setMessage('새 비밀번호를 입력한 뒤 저장해 주세요.');
+      if ($('accountNewPassword')) {
+        $('accountNewPassword').focus();
+      }
+    }
+  }, 0);
+});
+
     } catch (error) {
       console.warn('계정 기능을 초기화하지 못했습니다. 게스트 모드로 계속합니다.', error);
       await recordClientError('initialization', error);
