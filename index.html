@@ -609,6 +609,20 @@
 
     <div id="accountSignedIn" class="hidden">
       <div class="notice" style="margin:12px 0"><b id="accountUserEmail"></b><p class="small" id="accountSyncStatus" style="margin:5px 0 0">로그인되어 있습니다.</p></div>
+      <div style="margin:12px 0">
+  <label for="accountNewPassword" class="small"
+    style="display:block;margin-bottom:5px">
+    새 비밀번호 설정
+  </label>
+  <input id="accountNewPassword" type="password"
+    autocomplete="new-password" minlength="8"
+    placeholder="8자 이상 입력" style="width:100%">
+  <button type="button" class="alt"
+    style="width:100%;margin-top:8px"
+    onclick="cloudAccount.saveAccountPassword()">
+    비밀번호 설정·변경
+  </button>
+</div>
             <div class="row" style="flex-wrap:wrap">
         <button type="button" onclick="cloudAccount.syncNow()">지금 동기화</button>
         <button type="button" class="alt hidden" id="adminAccountShortcut" onclick="cloudAccount.closeAccount();view('admin')">관리자 화면</button>
