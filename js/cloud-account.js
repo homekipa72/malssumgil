@@ -755,9 +755,9 @@ client.auth.onAuthStateChange((event, session) => {
     }
   }
 
-  window.cloudAccount = {
-    openAccount, closeAccount, sendMagicLink,
-    signInWithPassword, saveAccountPassword, sendPasswordReset,
+window.cloudAccount = {
+    openAccount, closeAccount, sendMagicLink, signInWithPassword,
+    saveAccountPassword, sendPasswordReset,
     signOut, deleteAccount, syncNow, renderAdmin,
     trackEvent,
     get user() { return currentUser; },
