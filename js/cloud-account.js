@@ -231,6 +231,41 @@ function scheduleSyncRetry() {
     syncNow();
   }, delay);
 }
+    // 개인정보를 제외한 오류 기록
+  async function recordClientError(operation, error) {
+    if (!client || !currentUser) return false;
+
+    const allowed = [
+      'sync',
+      'activity_log',
+      'login',
+      'initialization',
+      'admin_dashboard'
+    ];
+
+    if (!allowed.includes(operation)) return false;
+
+    const errorCode =
+      error && typeof error.code === 'string'
+        ? error.code.slice(0, 40)
+        : null;
+
+    try {
+      const { error: insertError } = await client
+        .from('client_error_events')
+        .insert({
+          user_id: currentUser.id,
+          operation,
+          error_code: errorCode
+        });
+
+      if (insertError) throw insertError;
+      return true;
+    } catch (_) {
+      console.warn('오류 기록을 저장하지 못했습니다.');
+      return false;
+    }
+  }
   async function syncNow() {
     if (!client || !currentUser) return false;
     if (syncing) {
@@ -266,6 +301,7 @@ retryAttempt = 0;
       return true;
     } catch (error) {
       console.error('말씀의 길 동기화 오류:', error);
+      await recordClientError('sync', error);
 syncMessage = '동기화에 실패했습니다. 이 기기의 기록은 그대로 보존됩니다.';
 scheduleSyncRetry();
       return false;
@@ -312,6 +348,7 @@ scheduleSyncRetry();
     } catch (error) {
       delete lastEventAt[eventName];
       console.warn('활동 기록을 저장하지 못했습니다:', error);
+      await recordClientError('activity_log', error);
       return false;
     }
   }
@@ -359,6 +396,7 @@ scheduleSyncRetry();
       setMessage('로그인 링크를 이메일로 보냈습니다. 메일을 열어 링크를 누르면 기존 기기 기록이 계정에 연결됩니다.');
     } catch (error) {
       setMessage(error.message || '로그인 링크를 보내지 못했습니다.', true);
+      await recordClientError('login', error);
     } finally {
       if (button) button.disabled = false;
     }
@@ -471,6 +509,7 @@ scheduleSyncRetry();
       if (force) syncMessage = '관리자 통계를 새로고침했습니다.';
     } catch (error) {
       console.error('관리자 통계 조회 오류:', error);
+      await recordClientError('admin_dashboard', error);
       if (list) list.innerHTML = '<p class="small error">관리자 통계를 불러오지 못했습니다. 데이터베이스 SQL 적용 및 관리자 권한을 확인해 주세요.</p>';
     }
   }
@@ -503,6 +542,7 @@ scheduleSyncRetry();
       });
     } catch (error) {
       console.warn('계정 기능을 초기화하지 못했습니다. 게스트 모드로 계속합니다.', error);
+      await recordClientError('initialization', error);
       ready = true;
       client = null;
       setMessage('계정 서버에 연결하지 못했습니다. 이 기기의 기록은 그대로 사용할 수 있습니다.', true);
