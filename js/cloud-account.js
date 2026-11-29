@@ -374,16 +374,43 @@ scheduleSyncRetry();
     updateAccountUI();
   }
 
+  
+  function accountEmailValue() {
+    return ($('accountEmail') && $('accountEmail').value || '').trim();
+  }
+
+  function validAccountEmail(email) {
+    return /^\S+@\S+\.\S+$/.test(email);
+  }
+
+  async function signInWithPassword() {
+    if (!client) return setMessage('계정 서버에 연결되지 않았습니다.', true);
+    const email = accountEmailValue();
+    const password = $('accountPassword') && $('accountPassword').value || '';
+    if (!validAccountEmail(email)) return setMessage('올바른 이메일 주소를 입력해 주세요.', true);
+    if (!password) return setMessage('비밀번호를 입력해 주세요.', true);
+
+    const button = $('accountPasswordLogin');
+    if (button) button.disabled = true;
+    setMessage('로그인하고 있습니다…');
+    try {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if ($('accountPassword')) $('accountPassword').value = '';
+      setMessage('로그인되었습니다.');
+    } catch (error) {
+      setMessage('로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.', true);
+      await recordClientError('login', error);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   async function sendMagicLink() {
-    if (!client) {
-      setMessage('계정 기능이 아직 연결되지 않았습니다. 현재는 가입 없이 이 기기에서 계속 사용할 수 있습니다.', true);
-      return;
-    }
-    const email = ($('accountEmail') && $('accountEmail').value || '').trim();
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setMessage('올바른 이메일 주소를 입력해 주세요.', true);
-      return;
-    }
+    if (!client) return setMessage('계정 서버에 연결되지 않았습니다.', true);
+    const email = accountEmailValue();
+    if (!validAccountEmail(email)) return setMessage('올바른 이메일 주소를 입력해 주세요.', true);
+
     const button = $('accountSendLink');
     if (button) button.disabled = true;
     setMessage('로그인 링크를 전송하고 있습니다…');
@@ -393,7 +420,7 @@ scheduleSyncRetry();
         options: { emailRedirectTo: window.location.origin }
       });
       if (error) throw error;
-      setMessage('로그인 링크를 이메일로 보냈습니다. 메일을 열어 링크를 누르면 기존 기기 기록이 계정에 연결됩니다.');
+      setMessage('로그인 링크를 이메일로 보냈습니다. 링크를 누르면 계정이 연결됩니다.');
     } catch (error) {
       setMessage(error.message || '로그인 링크를 보내지 못했습니다.', true);
       await recordClientError('login', error);
@@ -401,6 +428,45 @@ scheduleSyncRetry();
       if (button) button.disabled = false;
     }
   }
+
+  async function saveAccountPassword() {
+    if (!client || !currentUser) return setMessage('먼저 로그인해 주세요.', true);
+    const password = $('accountNewPassword') && $('accountNewPassword').value || '';
+    if (password.length < 8) return setMessage('비밀번호는 8자 이상 입력해 주세요.', true);
+    setMessage('비밀번호를 저장하고 있습니다…');
+    try {
+      const { error } = await client.auth.updateUser({ password });
+      if (error) throw error;
+      $('accountNewPassword').value = '';
+      setMessage('비밀번호가 설정되었습니다. 다음 로그인부터 이메일과 비밀번호를 사용할 수 있습니다.');
+    } catch (error) {
+      setMessage(error.message || '비밀번호를 저장하지 못했습니다.', true);
+      await recordClientError('login', error);
+    }
+  }
+
+  async function sendPasswordReset() {
+    if (!client) return setMessage('계정 서버에 연결되지 않았습니다.', true);
+    const email = accountEmailValue();
+    if (!validAccountEmail(email)) return setMessage('이메일 주소를 입력해 주세요.', true);
+
+    const button = $('accountPasswordReset');
+    if (button) button.disabled = true;
+    setMessage('비밀번호 재설정 링크를 보내고 있습니다…');
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+      });
+      if (error) throw error;
+      setMessage('비밀번호 재설정 링크를 이메일로 보냈습니다.');
+    } catch (error) {
+      setMessage(error.message || '재설정 링크를 보내지 못했습니다.', true);
+      await recordClientError('login', error);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
 
   
   async function signOut() {
