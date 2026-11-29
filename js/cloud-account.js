@@ -670,7 +670,9 @@ async function renderAdminErrors() {
   }
 
   window.cloudAccount = {
-    openAccount, closeAccount, sendMagicLink, signOut, deleteAccount, syncNow, renderAdmin,
+    openAccount, closeAccount, sendMagicLink,
+    signInWithPassword, saveAccountPassword, sendPasswordReset,
+    signOut, deleteAccount, syncNow, renderAdmin,
     trackEvent,
     get user() { return currentUser; },
     get isAdmin() { return isAdmin; },
