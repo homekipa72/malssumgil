@@ -587,10 +587,11 @@
     </div>
     <div id="accountSignedIn" class="hidden">
       <div class="notice" style="margin:12px 0"><b id="accountUserEmail"></b><p class="small" id="accountSyncStatus" style="margin:5px 0 0">로그인되어 있습니다.</p></div>
-      <div class="row" style="flex-wrap:wrap">
+            <div class="row" style="flex-wrap:wrap">
         <button type="button" onclick="cloudAccount.syncNow()">지금 동기화</button>
         <button type="button" class="alt hidden" id="adminAccountShortcut" onclick="cloudAccount.closeAccount();view('admin')">관리자 화면</button>
         <button type="button" class="alt" onclick="cloudAccount.signOut()">로그아웃</button>
+        <button type="button" class="alt" onclick="cloudAccount.deleteAccount()" style="color:#b42318;border-color:#b42318">회원 탈퇴</button>
       </div>
       <p class="small muted" style="margin-top:10px">로그아웃해도 이 기기에 저장된 기록은 삭제되지 않습니다.</p>
     </div>
