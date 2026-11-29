@@ -13,6 +13,6 @@
     "deploy": "npm run predeploy && vercel --prod"
   },
   "engines": {
-    "node": ">=18"
+    "node": "22.x"
   }
 }
