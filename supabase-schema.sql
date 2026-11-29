@@ -176,3 +176,44 @@ grant execute on function public.is_malssumgil_admin() to authenticated;
 -- insert into public.user_roles (user_id, role)
 -- select id, 'admin' from auth.users where lower(email) = lower('YOUR_ADMIN_EMAIL')
 -- on conflict (user_id, role) do nothing;
+-- 개인정보를 제외한 앱 오류 기록 테이블
+create table if not exists public.client_error_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  operation text not null check (operation in (
+    'sync',
+    'activity_log',
+    'login',
+    'initialization',
+    'admin_dashboard'
+  )),
+  error_code text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists client_error_events_created_idx
+  on public.client_error_events(created_at desc);
+
+create index if not exists client_error_events_user_created_idx
+  on public.client_error_events(user_id, created_at desc);
+
+alter table public.client_error_events enable row level security;
+
+grant insert, select on public.client_error_events to authenticated;
+revoke all on public.client_error_events from anon;
+
+drop policy if exists "client_error_events_insert_own"
+  on public.client_error_events;
+
+create policy "client_error_events_insert_own"
+  on public.client_error_events
+  for insert to authenticated
+  with check (user_id = auth.uid());
+
+drop policy if exists "client_error_events_select_admin"
+  on public.client_error_events;
+
+create policy "client_error_events_select_admin"
+  on public.client_error_events
+  for select to authenticated
+  using (public.is_malssumgil_admin());
