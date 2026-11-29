@@ -38,11 +38,13 @@ const SYNC_RETRY_DELAYS = [5000, 15000, 60000];
   };
 
   function setMessage(message, error) {
-    const el = $('accountMessage');
-    if (el) {
-      el.textContent = message;
-      el.classList.toggle('error', !!error);
-    }
+    ['accountMessage', 'accountSignedInMessage'].forEach(id => {
+      const el = $(id);
+      if (el) {
+        el.textContent = message;
+        el.classList.toggle('error', !!error);
+      }
+    });
   }
 
   function updateAccountUI() {
