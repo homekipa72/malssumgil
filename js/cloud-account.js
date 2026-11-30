@@ -53,7 +53,14 @@ const SYNC_RETRY_DELAYS = [5000, 15000, 60000];
     const signedOut = $('accountSignedOut');
     const signedIn = $('accountSignedIn');
     const adminNav = $('adminNavButton');
-    if (buttonLabel) buttonLabel.textContent = currentUser ? '계정 · 동기화' : '기록 동기화 · 로그인';
+    const narrow = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 760px)').matches;
+    if (buttonLabel) {
+      if (currentUser) {
+        buttonLabel.textContent = narrow ? '계정' : '계정 · 동기화';
+      } else {
+        buttonLabel.textContent = narrow ? '동기화' : '기록 동기화 · 로그인';
+      }
+    }
     if (hint) hint.textContent = currentUser ? (isAdmin ? '관리자 계정' : '계정 연결됨 · 기록 동기화') : '가입 없이 바로 이용할 수 있습니다.';
     if (signedOut) signedOut.classList.toggle('hidden', !!currentUser);
     if (signedIn) signedIn.classList.toggle('hidden', !currentUser);
