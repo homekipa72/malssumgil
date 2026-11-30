@@ -26,6 +26,7 @@ const SYNC_RETRY_DELAYS = [5000, 15000, 60000];
   let lastEventAt = Object.create(null);
   let syncMessage = '이 기기에 기록을 저장하고 있습니다.';
   const LAST_SYNC_KEY = 'malssumgil_last_sync_at_v1';
+  const LAST_USER_KEY = 'malssumgil_last_user_id_v1';
 
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
@@ -119,6 +120,19 @@ if ($('accountSyncStatus')) {
       } catch (_) { /* storage may be blocked in private browsing */ }
     });
     return result;
+  }
+
+
+  function clearLocalSyncData() {
+    SYNC_KEYS.forEach((key) => {
+      try { window.localStorage.removeItem(key); } catch (_) {}
+      try {
+        if (window.store && typeof store.removeItem === 'function') store.removeItem(key);
+        else if (window.store && typeof store.setItem === 'function') store.setItem(key, null);
+      } catch (_) {}
+    });
+    try { window.localStorage.removeItem(SYNC_BASE_KEY); } catch (_) {}
+    try { window.localStorage.removeItem(LAST_SYNC_KEY); } catch (_) {}
   }
 
   const SYNC_BASE_KEY = 'malssumgil_cloud_sync_base_v1';
@@ -371,13 +385,35 @@ scheduleSyncRetry();
   }
 
   async function onSessionChanged(user) {
-    currentUser = user || null;
+    const prevUserId = (() => {
+      try { return window.localStorage.getItem(LAST_USER_KEY) || ''; } catch (_) { return ''; }
+    })();
+    const nextUser = user || null;
+    const nextUserId = nextUser ? nextUser.id : '';
+
+    // 다른 계정으로 전환되면 이전 계정의 로컬 동기화 데이터를 섞지 않는다.
+    if (nextUserId && prevUserId && prevUserId !== nextUserId) {
+      clearLocalSyncData();
+      syncMessage = '다른 계정으로 전환되어 이 기기 기록을 계정별로 분리했습니다.';
+      try {
+        if (typeof window.dashboard === 'function') window.dashboard();
+      } catch (_) {}
+    }
+
+    currentUser = nextUser;
     isAdmin = false;
+
     if (currentUser) {
+      try { window.localStorage.setItem(LAST_USER_KEY, currentUser.id); } catch (_) {}
       await refreshRole();
       await syncNow();
       await trackEvent('app_open');
+      try {
+        if (typeof window.dashboard === 'function') window.dashboard();
+        if (typeof window.renderNotes === 'function') window.renderNotes();
+      } catch (_) {}
     } else {
+      // 로그아웃: 기기 로컬 기록은 유지(안내와 동일). 마지막 계정 id는 남겨 다음 로그인 시 전환을 감지한다.
       syncMessage = '이 기기에 기록을 저장하고 있습니다.';
     }
     updateAccountUI();
