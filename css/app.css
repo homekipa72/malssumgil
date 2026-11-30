@@ -1281,3 +1281,29 @@ body.focus-read .exit-focus-btn:not(.hidden){ display: inline-flex; align-items:
     font-size: 12px;
   }
 }
+
+
+/* 파일 선택 라벨을 일반 버튼과 동일하게 */
+label.btn-file.alt,
+label.alt.btn-file{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:10px 14px;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.35;
+  border-radius:9px;
+  background:var(--alt-btn);
+  color:var(--navy);
+  border:0;
+  cursor:pointer;
+  box-sizing:border-box;
+}
+html[data-theme="dark"] label.btn-file.alt,
+html[data-theme="dark"] label.alt.btn-file{
+  background:var(--btn-alt-bg);
+  color:var(--btn-alt-fg);
+  border:1px solid var(--line);
+}
