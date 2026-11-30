@@ -117,9 +117,9 @@
     <label id="chapterUnitLabel">장 <select id="verseChapter" onchange="selectChapter(+this.value)"></select></label>
   </div>
   <div class="row read-select-tools" style="margin-top:8px">
-    <button type="button" class="alt" onclick="loadChapter(true)">본문 새로 불러오기</button>
-    <button type="button" class="alt" id="prefetchBtn" onclick="prefetchBook()">이 책 전체 내려받기</button>
-    <button type="button" class="alt" onclick="jumpToFirstUnread()" id="btnJumpUnread">안 읽은 장으로</button>
+    <button type="button" class="alt read-tool-btn" onclick="loadChapter(true)">다시 불러오기</button>
+    <button type="button" class="alt read-tool-btn" id="prefetchBtn" onclick="prefetchBook()">이 책 내려받기</button>
+    <button type="button" class="alt read-tool-btn" onclick="jumpToFirstUnread()" id="btnJumpUnread">안 읽은 장으로</button>
   </div>
   <details class="ch-grid-fold" id="chapterGridFold">
     <summary class="ch-grid-summary">
@@ -146,17 +146,18 @@
   <div id="chapterStatus" class="small read-status" role="status">본문을 불러올 준비가 되었습니다.</div>
 </div>
 <div class="read-typebar" id="readTypeBar">
-  <button type="button" class="alt" onclick="nudgeFont(-1)" aria-label="글자 작게">A−</button>
-  <button type="button" class="alt" onclick="nudgeFont(1)" aria-label="글자 크게">A+</button>
-  <button type="button" class="alt" onclick="cycleLineHeight()" aria-label="줄 간격">줄간격</button>
-  <button type="button" class="alt" id="focusModeBtnDock" onclick="toggleFocusMode()">집중</button>
+  <button type="button" class="alt typebar-btn" onclick="nudgeFont(-1)" aria-label="글자 작게">A−</button>
+  <button type="button" class="alt typebar-btn" onclick="nudgeFont(1)" aria-label="글자 크게">A+</button>
+  <button type="button" class="alt typebar-btn" onclick="view('settings')" aria-label="글꼴 선택">글꼴 선택</button>
+  <button type="button" class="alt typebar-btn" id="focusModeBtn" onclick="toggleFocusMode()">본문 집중</button>
+  <button type="button" class="alt typebar-btn" id="selectModeBtn" onclick="toggleSelectMode()">구절 선택</button>
 </div>
 <div class="read-dock" id="readDock">
   <button type="button" class="alt" onclick="moveChapter(-1)">이전</button>
   <button type="button" id="btnMarkChDock" onclick="markChapter()">완료</button>
   <button type="button" class="alt" onclick="moveChapter(1)">다음</button>
 </div>
-<div class="card"><div class="row" style="justify-content:space-between"><h3 id="chapterHeading">성경 본문</h3><div class="row"><button type="button" class="alt" id="focusModeBtn" onclick="toggleFocusMode()">본문 집중</button><button type="button" class="alt" id="selectModeBtn" onclick="toggleSelectMode()">구절 선택</button><span class="small muted">글자·글꼴은 <button type="button" class="alt" style="padding:2px 8px;font-size:12px" onclick="view('settings')">환경 설정</button>에서 바꿀 수 있습니다.</span></div></div><div id="selectHint" class="notice hidden" style="margin:10px 0">본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><button type="button" class="alt" onclick="selectAllVerses()">전체</button><button type="button" onclick="doCopyVerses()">복사</button><button type="button" class="alt" onclick="openSelectedVerseCard()">공유</button><button type="button" class="alt" onclick="openSelectedVerseNote()">구절 묵상</button><button type="button" class="alt" onclick="clearSelectMode()">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
+<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 id="chapterHeading" style="margin:0">성경 본문</h3></div><div id="selectHint" class="notice hidden" style="margin:10px 0">본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><button type="button" class="alt" onclick="selectAllVerses()">전체</button><button type="button" onclick="doCopyVerses()">복사</button><button type="button" class="alt" onclick="openSelectedVerseCard()">공유</button><button type="button" class="alt" onclick="openSelectedVerseNote()">구절 묵상</button><button type="button" class="alt" onclick="clearSelectMode()">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div><p class="small">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p></div>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
 <section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><div class="h1">나만의 통독 계획</div>
