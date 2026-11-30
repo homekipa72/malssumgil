@@ -146,12 +146,13 @@
   <div id="chapterStatus" class="small read-status" role="status">본문을 불러올 준비가 되었습니다.</div>
 </div>
 <div class="read-typebar" id="readTypeBar">
-  <button type="button" class="alt typebar-btn" onclick="nudgeFont(-1)" aria-label="글자 작게">A−</button>
-  <button type="button" class="alt typebar-btn" onclick="nudgeFont(1)" aria-label="글자 크게">A+</button>
-  <button type="button" class="alt typebar-btn" onclick="view('settings')" aria-label="글꼴 선택">글꼴 선택</button>
-  <button type="button" class="alt typebar-btn" id="focusModeBtn" onclick="toggleFocusMode()">본문 집중</button>
-  <button type="button" class="alt typebar-btn" id="selectModeBtn" onclick="toggleSelectMode()">구절 선택</button>
+  <button type="button" class="alt typebar-btn typebar-font" onclick="nudgeFont(-1)" aria-label="글자 작게">A−</button>
+  <button type="button" class="alt typebar-btn typebar-font" onclick="nudgeFont(1)" aria-label="글자 크게">A+</button>
+  <button type="button" class="alt typebar-btn typebar-action" onclick="view('settings')" aria-label="글꼴 선택">글꼴 선택</button>
+  <button type="button" class="alt typebar-btn typebar-action" id="focusModeBtn" onclick="toggleFocusMode()">본문 집중</button>
+  <button type="button" class="alt typebar-btn typebar-action" id="selectModeBtn" onclick="toggleSelectMode()">구절 선택</button>
 </div>
+<button type="button" id="exitFocusBtn" class="exit-focus-btn hidden" onclick="toggleFocusMode(false)" aria-label="본문 집중 종료">집중 종료 · 돌아가기</button>
 <div class="read-dock" id="readDock">
   <button type="button" class="alt" onclick="moveChapter(-1)">이전</button>
   <button type="button" id="btnMarkChDock" onclick="markChapter()">완료</button>
