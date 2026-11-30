@@ -2963,7 +2963,7 @@ function openCard(spec){
   cardSpec=spec;
   const box=$('cardThemes');
   box.innerHTML=Object.keys(CARD_THEMES).map(k=>'<button type="button" class="alt chip'+(k===cardTheme?' on':'')+'" onclick="setCardTheme(\''+k+'\')">'+CARD_THEMES[k].name+'</button>').join('');
-  $('cardHint').textContent=spec.type==='verse'?'본문이 길면 줄여서 표시됩니다. 출처가 카드에 함께 들어갑니다.':'';
+  $('cardHint').textContent=spec.type==='verse'?'본문이 길면 줄여서 표시됩니다. 출처가 카드에 함께 들어갑니다.':(spec.type==='note'?'구절 참조·성경 본문·묵상이 함께 들어갑니다.':'');
   $('cardModal').classList.remove('hidden');
   drawCard();
 }
@@ -3044,22 +3044,46 @@ function drawCard(){
   } else if(cardSpec.type==='note'){
     const n=cardSpec.note;
     drawCardBase(ctx,th,fmtDay(n.date));
-    let y=300;
+    let y=280;
+    // 구절 참조
     if(n.verse){
-      ctx.fillStyle=th.accent; ctx.font='600 44px '+CARD_FONT; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-      ctx.fillText(n.verse,CARD_W/2,y+40); y+=100;
+      ctx.fillStyle=th.accent; ctx.font='600 40px '+CARD_FONT; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+      ctx.fillText(n.verse,CARD_W/2,y+36); y+=70;
     }
-    const hasRes=!!n.resolution;
-    const bodyH=(hasRes?600:760)-(n.verse?60:0);
-    const fit=fitText(ctx,n.reflection||'',textW,bodyH,{max:56,min:32,lh:1.7});
-    const h=fit.lines.length*fit.size*fit.lh;
-    ctx.fillStyle=th.fg; ctx.font='400 '+fit.size+'px '+CARD_FONT;
-    drawLines(ctx,fit,CARD_W/2,y+Math.max(0,(bodyH-h)/2)*(hasRes?0:1)+20,'center');
+    // 성경 본문 (있으면 함께 표시)
+    const scripture = (n.verseText && String(n.verseText).trim() && n.verseText !== n.verse)
+      ? String(n.verseText).trim() : '';
+    if(scripture){
+      const maxScriptureH = n.resolution ? 220 : 280;
+      const sf = fitText(ctx, scripture, textW, maxScriptureH, {max:40, min:26, lh:1.55});
+      const sh = sf.lines.length * sf.size * sf.lh;
+      ctx.fillStyle = th.fg;
+      ctx.font = '400 ' + sf.size + 'px ' + CARD_FONT;
+      drawLines(ctx, sf, CARD_W/2, y + 10, 'center');
+      y += sh + 36;
+      // 구분선
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = .35; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(CARD_W/2 - 80, y); ctx.lineTo(CARD_W/2 + 80, y); ctx.stroke();
+      ctx.globalAlpha = 1;
+      y += 28;
+    }
+    // 묵상
+    const hasRes = !!n.resolution;
+    const remainH = Math.max(160, (hasRes ? 980 : 1100) - y);
+    const fit = fitText(ctx, n.reflection || '', textW, remainH - (hasRes ? 120 : 0), {max:48, min:28, lh:1.65});
+    const h = fit.lines.length * fit.size * fit.lh;
+    ctx.fillStyle = th.fg;
+    ctx.font = '400 ' + fit.size + 'px ' + CARD_FONT;
+    drawLines(ctx, fit, CARD_W/2, y + 8, 'center');
+    y += h + 24;
     if(hasRes){
-      const ry=y+bodyH+40;
-      ctx.strokeStyle=th.accent; ctx.globalAlpha=.5; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(CARD_W/2-90,ry-24); ctx.lineTo(CARD_W/2+90,ry-24); ctx.stroke(); ctx.globalAlpha=1;
-      const f2=fitText(ctx,'다짐 · '+n.resolution,textW,150,{max:36,min:26,lh:1.5});
-      ctx.fillStyle=th.sub; ctx.font='400 '+f2.size+'px '+CARD_FONT; drawLines(ctx,f2,CARD_W/2,ry,'center');
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = .5; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(CARD_W/2 - 90, y); ctx.lineTo(CARD_W/2 + 90, y); ctx.stroke();
+      ctx.globalAlpha = 1;
+      const f2 = fitText(ctx, '다짐 · ' + n.resolution, textW, 140, {max:34, min:24, lh:1.5});
+      ctx.fillStyle = th.sub;
+      ctx.font = '400 ' + f2.size + 'px ' + CARD_FONT;
+      drawLines(ctx, f2, CARD_W/2, y + 28, 'center');
     }
   } else if(cardSpec.type==='progress'){
     const p=savedPlans.find(x=>x.id===cardSpec.planId); if(!p) return;
