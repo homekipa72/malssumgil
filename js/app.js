@@ -2745,10 +2745,10 @@ function noteViewHtml(n){
     (n.verseText&&n.verseText!==n.verse?'<div class="notice small" style="white-space:pre-wrap;margin-top:6px"><b>성경 본문</b><div style="margin-top:4px">'+safe(n.verseText)+'</div></div>':'')+
     '<div class="small muted" style="margin-top:7px">'+(isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+'</div><p style="white-space:pre-wrap;margin:4px 0 6px">'+safe(n.reflection)+'</p>'+
     (n.resolution?'<div class="small" style="white-space:pre-wrap;color:#5b6570"><b>실천 다짐</b><div style="margin-top:3px">'+safe(n.resolution)+'</div></div>':'')+
-    '</div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">'+
-    '<button type="button" class="alt" style="padding:6px 10px;font-size:12px" onclick="startEditNote(\''+n.id+'\')">수정</button>'+
-    '<button type="button" class="alt" style="padding:6px 10px;font-size:12px" onclick="openCard({type:\'note\',id:\''+n.id+'\'})">카드</button>'+
-    '<button type="button" class="alt" style="padding:6px 10px;font-size:12px" onclick="deleteNote(\''+n.id+'\')">삭제</button>'+
+    '</div><div class="note-actions" style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">'+
+    '<button type="button" class="alt note-btn" onclick="startEditNote(\''+n.id+'\')">수정</button>'+
+    '<button type="button" class="alt note-btn" onclick="openCard({type:\'note\',id:\''+n.id+'\'})">공유</button>'+
+    '<button type="button" class="alt note-btn note-btn-danger" onclick="deleteNote(\''+n.id+'\')">삭제</button>'+
     '</div></div></div>';
 }
 function noteEditHtml(n){
