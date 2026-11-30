@@ -114,45 +114,155 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),select:focus:not(:f
 .theme-toggle-removed:hover{background:#ffffff22}
 
 /* Dark theme (manual or system) */
+/* ===== 다크 모드 (대비 강화) ===== */
 html[data-theme="dark"]{color-scheme:dark}
 html[data-theme="dark"]{
-  --navy:#9ec0e6;--gold:#d4b574;--ink:#e6e1d6;--line:#3a4250;
-  --bg:#12161c;--surface:#171c24;--card:#1e2530;--muted:#9aa3ad;
-  --paper:#1a212c;--alt-btn:#2a3340;--progress-bg:#2a3340;--soft:#222a36;--soft-2:#1c2430;--ok-bg:#1a2a22;--ok-border:#2d5a40;--ok-text:#8fd0a4;--today-bg:#3a3220;
-  --focus:#d4b574;--aside-text:#c5ced8;--brand:#e6d3a7;--brand-sub:#a8b3bf;
-  --danger:#f0a0a0;--notice-bg:#2a2418;--read-bg:#1a2a22;--sel-bg:#3a3220;
+  --navy:#8eb4dc;
+  --gold:#c9a86c;
+  --ink:#e8e4dc;
+  --line:#3a4556;
+  --bg:#12161c;
+  --surface:#171c24;
+  --card:#1c2330;
+  --muted:#9aa3ad;
+  --paper:#1a212c;
+  --alt-btn:#2c3544;
+  --progress-bg:#2c3544;
+  --soft:#222a36;
+  --soft-2:#1c2430;
+  --ok-bg:#1a2a22;
+  --ok-border:#2d5a40;
+  --ok-text:#8fd0a4;
+  --today-bg:#3a3220;
+  --danger:#e8a0a0;
+  --notice-bg:#2a2418;
+  --read-bg:#1a2a22;
+  --sel-bg:#3a3220;
+  --btn-primary-bg:#3d5f8a;
+  --btn-primary-fg:#f5f7fa;
+  --btn-alt-bg:#2c3544;
+  --btn-alt-fg:#e8e4dc;
+  --btn-on-bg:#4a6f9a;
+  --btn-on-fg:#ffffff;
 }
+html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
 html[data-theme="dark"] aside{background:#0f141b}
-html[data-theme="dark"] .nav .active,html[data-theme="dark"] .nav button[aria-current="page"],html[data-theme="dark"] .nav button:hover{background:#ffffff18}
-html[data-theme="dark"] button{background:#2d4a6f;color:#f2f5f8}
-html[data-theme="dark"] button.alt{background:var(--alt-btn);color:var(--ink)}
+html[data-theme="dark"] .nav .active,
+html[data-theme="dark"] .nav button[aria-current="page"],
+html[data-theme="dark"] .nav button:hover{background:#ffffff18;color:#e6d3a7}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .modal-box{
+  background:var(--card);
+  color:var(--ink);
+  border-color:var(--line);
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea{
+  background:#151b24;
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder{color:#7a8490}
+
+/* 버튼: 밝은 배경+어두운 글자 조합 방지 */
+html[data-theme="dark"] button{
+  background:var(--btn-primary-bg);
+  color:var(--btn-primary-fg);
+  border:1px solid transparent;
+}
+html[data-theme="dark"] button.alt{
+  background:var(--btn-alt-bg);
+  color:var(--btn-alt-fg);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] button.alt:hover{
+  background:#364255;
+  color:#f0ebe3;
+}
+html[data-theme="dark"] button:hover{
+  filter:brightness(1.08);
+}
+html[data-theme="dark"] .chip{
+  background:var(--btn-alt-bg);
+  color:var(--btn-alt-fg);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] .chip.on,
+html[data-theme="dark"] #selectModeBtn.on,
+html[data-theme="dark"] #focusModeBtn.on,
+html[data-theme="dark"] .typebar-btn.on{
+  background:var(--btn-on-bg) !important;
+  color:var(--btn-on-fg) !important;
+  border-color:transparent;
+}
+html[data-theme="dark"] .chaptergrid button,
+html[data-theme="dark"] .chaptergrid .ch-btn{
+  background:var(--soft);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] .chaptergrid button.done,
+html[data-theme="dark"] .chaptergrid .ch-btn.done{
+  background:#1e3a2e;
+  color:#b6e0c4;
+}
+html[data-theme="dark"] .chaptergrid button.selected,
+html[data-theme="dark"] .chaptergrid .ch-btn.selected,
+html[data-theme="dark"] .chaptergrid button.part{
+  background:#3a3220;
+  color:#f0e0c0;
+  outline-color:var(--gold);
+}
 html[data-theme="dark"] .bible-verse:hover{background:#243040}
 html[data-theme="dark"] .bible-verse.read{background:var(--read-bg)}
-html[data-theme="dark"] .bible-verse.sel{background:var(--sel-bg)}
+html[data-theme="dark"] .bible-verse.sel{background:var(--sel-bg);outline-color:var(--gold)}
 html[data-theme="dark"] .bottom-nav{background:#0f141bee;border-top-color:var(--line)}
+html[data-theme="dark"] .bottom-nav button{color:#9aa3ad}
+html[data-theme="dark"] .bottom-nav button.active{color:#e6d3a7;background:#ffffff14}
 html[data-theme="dark"] .read-dock{background:#171c24ee;border-top-color:var(--line)}
-html[data-theme="dark"] .modal{background:#000000aa}
-html[data-theme="dark"] .modal-box{background:var(--card);color:var(--ink)}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]){color-scheme:dark}
-  html:not([data-theme="light"]){
-    --navy:#9ec0e6;--gold:#d4b574;--ink:#e6e1d6;--line:#3a4250;
-    --bg:#12161c;--surface:#171c24;--card:#1e2530;--muted:#9aa3ad;
-    --paper:#1a212c;--alt-btn:#2a3340;--progress-bg:#2a3340;
-    --focus:#d4b574;--aside-text:#c5ced8;--brand:#e6d3a7;--brand-sub:#a8b3bf;
-    --danger:#f0a0a0;--notice-bg:#2a2418;--read-bg:#1a2a22;--sel-bg:#3a3220;
-  }
-  html:not([data-theme="light"]) aside{background:#0f141b}
-  html:not([data-theme="light"]) button{background:#2d4a6f;color:#f2f5f8}
-  html:not([data-theme="light"]) button.alt{background:var(--alt-btn);color:var(--ink)}
-  html:not([data-theme="light"]) .bible-verse.read{background:var(--read-bg)}
-  html:not([data-theme="light"]) .bible-verse.sel{background:var(--sel-bg)}
-  html:not([data-theme="light"]) .bottom-nav{background:#0f141bee}
-  html:not([data-theme="light"]) .read-dock{background:#171c24ee}
-  html:not([data-theme="light"]) .modal{background:#000000aa}
-  html:not([data-theme="light"]) .modal-box{background:var(--card)}
+html[data-theme="dark"] .read-typebar{
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  border-color:var(--line);
 }
+html[data-theme="dark"] .copybar{
+  background:color-mix(in srgb, var(--surface) 96%, transparent);
+  border-color:var(--line);
+  color:var(--ink);
+}
+html[data-theme="dark"] .copybar .cnt{color:var(--navy)}
+html[data-theme="dark"] .modal{background:#000000aa}
+html[data-theme="dark"] .notice{
+  background:var(--notice-bg);
+  border-color:#5a4a28;
+  color:var(--ink);
+}
+html[data-theme="dark"] .progress{background:var(--progress-bg)}
+html[data-theme="dark"] .home-plan-btn,
+html[data-theme="dark"] .note-btn{
+  background:var(--btn-alt-bg);
+  color:var(--btn-alt-fg);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] .note-btn-danger{
+  background:#3a2222 !important;
+  color:#f0b4b4 !important;
+  border-color:#6a4040 !important;
+}
+html[data-theme="dark"] .exit-focus-btn{
+  background:var(--btn-primary-bg);
+  color:var(--btn-primary-fg);
+}
+html[data-theme="dark"] .admin-table th{background:var(--soft);color:var(--navy)}
+html[data-theme="dark"] .admin-table td{border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] a{color:#9ec0e6}
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .small.muted{color:var(--muted)}
+
+/* 시스템 다크: data-theme을 JS가 dark로 설정하므로 위 규칙과 동일하게 동작 */
+
+
 
 /* Stats layout */
 .stats-section h3{color:var(--navy)}
