@@ -836,4 +836,64 @@ body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode 
 #accountModal input{box-sizing:border-box}
 #accountMessage.error,.error{color:#b42318}
 #admin .metric{font-size:26px;font-weight:700;color:var(--navy);margin-top:5px}
-@media(max-width:760px){.account-entry{padding:8px 10px}.account-entry .small{font-size:11px}}
+
+/* 구절 선택 바 버튼 통일 */
+#selectBar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+#selectBar .cnt{
+  font-weight:600;
+  color:var(--navy);
+  margin-right:4px;
+  min-width:4.5em;
+}
+#selectBar button{
+  padding:8px 12px;
+  font-size:13px;
+  min-height:36px;
+}
+#selectBar button:not(.alt){
+  font-weight:600;
+}
+
+/* 묵상 노트 액션 버튼 통일 + 삭제 차별화 */
+.note-actions .note-btn{
+  padding:7px 12px;
+  font-size:12px;
+  min-width:64px;
+  text-align:center;
+}
+.note-btn-danger{
+  color:#9f3434 !important;
+  border:1px solid #e8c5c5;
+  background:#fdf6f6 !important;
+}
+.note-btn-danger:hover{
+  background:#f8e8e8 !important;
+}
+
+/* 모바일에서 계정 영역 최소화 (화면 가림 해소) */
+@media(max-width:760px){
+  .account-entry{
+    padding:6px 10px 8px;
+    margin-bottom:6px;
+  }
+  .account-button{
+    min-height:36px;
+    padding:8px 12px;
+    font-size:13px;
+  }
+  .account-entry .small{
+    display:none; /* 안내 문구 숨김 → 공간 확보 */
+  }
+  aside{
+    padding:10px 12px 8px;
+  }
+  .brand{
+    font-size:18px;
+    margin-bottom:2px;
+  }
+}
