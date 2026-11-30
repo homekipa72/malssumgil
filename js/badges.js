@@ -307,17 +307,7 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
   if($('badgeModalTitle')) $('badgeModalTitle').textContent=def.name;
   const symbolNote = def.symbol ? '<br><span class="small muted">상징: '+safe(def.symbol)+'</span>' : '';
   if($('badgeModalSentence')) $('badgeModalSentence').innerHTML='「'+safe(def.sentence)+'」'+(def.ref?'<br><span class="small muted" style="font-style:normal">— '+safe(def.ref)+'</span>':'')+symbolNote;
-  // 화면에 보이는 것과 같은 공유 이미지 미리 생성
-  try{
-    const cv=renderBadgeShareCanvas(def, count||0);
-    currentBadgeShare.canvas=cv;
-    const prev=$('badgeSharePreview');
-    if(prev){
-      prev.src=cv.toDataURL('image/png');
-      prev.style.display='inline-block';
-    }
-    cv.toBlob(function(b){ if(currentBadgeShare) currentBadgeShare.blob=b; }, 'image/png', 0.95);
-  }catch(e){ console.warn('badge preview', e); }
+
   const prog=badgeProgress(def);
   const pil=pilgrimageLabel(count);
   const parts=[];
@@ -534,23 +524,101 @@ function roundRect(ctx,x,y,w,h,r){
   ctx.arcTo(x,y,x+w,y,rr);
   ctx.closePath();
 }
+
+function loadHtml2Canvas(){
+  return new Promise(function(resolve, reject){
+    if(window.html2canvas){ resolve(window.html2canvas); return; }
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+    s.onload=function(){ resolve(window.html2canvas); };
+    s.onerror=function(){ reject(new Error('html2canvas load failed')); };
+    document.head.appendChild(s);
+  });
+}
+
+/** 증표 모달(화면에 보이는 카드)을 PNG Blob으로 캡처 */
+async function captureBadgeModalBlob(){
+  const box=document.querySelector('#badgeModal .badge-modal-box');
+  if(!box) throw new Error('badge modal not found');
+  const panel=box.querySelector('.badge-share-panel');
+  const glow=box.querySelector('.badge-award-glow');
+  const prevPanel=panel?panel.style.display:'';
+  const prevGlow=glow?glow.style.display:'';
+  if(panel) panel.style.display='none';
+  if(glow) glow.style.display='none';
+  try{
+    const html2canvas=await loadHtml2Canvas();
+    const canvas=await html2canvas(box, {
+      backgroundColor: null,
+      scale: Math.min(2, (window.devicePixelRatio||1)*1.5),
+      useCORS: true,
+      logging: false
+    });
+    const blob=await new Promise(function(res){ canvas.toBlob(res, 'image/png', 0.95); });
+    if(currentBadgeShare){
+      currentBadgeShare.canvas=canvas;
+      currentBadgeShare.blob=blob;
+    }
+    return blob;
+  } finally {
+    if(panel) panel.style.display=prevPanel;
+    if(glow) glow.style.display=prevGlow;
+  }
+}
+
+async function saveBadgeImage(){
+  if(!currentBadgeShare) return;
+  const {def}=currentBadgeShare;
+  const btn=$('badgeSaveBtn');
+  if(btn){ btn.disabled=true; btn.textContent='저장 중…'; }
+  try{
+    let blob=null;
+    try{ blob=await captureBadgeModalBlob(); }
+    catch(e){
+      console.warn('modal capture', e);
+      const cv=renderBadgeShareCanvas(def, (currentBadgeShare.count||1));
+      blob=await new Promise(res=>cv.toBlob(res,'image/png',0.95));
+    }
+    if(!blob) throw new Error('no image');
+    if(typeof saveBlobFile==='function'){
+      const r=await saveBlobFile(blob,'malssumgil-badge-'+(def.id||'share')+'.png','말씀의 길 증표');
+      if(r==='downloaded'||r==='shared'){
+        if(typeof toast==='function') toast('증표 이미지를 저장했습니다');
+        return;
+      }
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='malssumgil-badge-'+(def.id||'share')+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    if(typeof toast==='function') toast('증표 이미지를 저장했습니다');
+  }catch(e){
+    console.warn(e);
+    if(typeof toast==='function') toast('이미지 저장에 실패했습니다');
+    else alert('이미지 저장에 실패했습니다');
+  } finally {
+    if(btn){ btn.disabled=false; btn.textContent='이미지 저장·공유'; }
+  }
+}
+
 async function shareBadge(){
   if(!currentBadgeShare) return;
   const {def,count}=currentBadgeShare;
   const text=buildBadgeShareText(def, count);
   const btn=$('badgeShareBtn');
   if(btn){ btn.disabled=true; btn.textContent='준비 중…'; }
-  let blob=currentBadgeShare.blob||null;
+  let blob=null;
   try{
-    if(!blob){
-      const cv=currentBadgeShare.canvas||renderBadgeShareCanvas(def, count||1);
-      currentBadgeShare.canvas=cv;
+    blob=await captureBadgeModalBlob();
+  }catch(e){
+    console.warn('badge modal capture', e);
+    try{
+      const cv=renderBadgeShareCanvas(def, count||1);
       blob=await new Promise(res=>cv.toBlob(res,'image/png',0.95));
-      currentBadgeShare.blob=blob;
-    }
-  }catch(e){ console.warn('badge image', e); }
+    }catch(e2){ console.warn(e2); }
+  }
   if(btn){ btn.disabled=false; btn.textContent='증표 공유'; }
-  // 1순위: 미리보기와 동일한 PNG 이미지 공유
   if(blob){
     try{
       const file=new File([blob],'malssumgil-badge-'+(def.id||'share')+'.png',{type:'image/png'});
@@ -558,45 +626,38 @@ async function shareBadge(){
         await navigator.share({ files:[file], title:def.name+' · 순례의 증표', text:text });
         return;
       }
-      if(navigator.share){
-        try{
-          await navigator.share({ files:[file], title:def.name+' · 순례의 증표', text:text });
-          return;
-        }catch(e){ if(e&&e.name==='AbortError') return; }
-      }
+      try{
+        await navigator.share({ files:[file], title:def.name+' · 순례의 증표', text:text });
+        return;
+      }catch(e){ if(e&&e.name==='AbortError') return; }
     }catch(e){ if(e&&e.name==='AbortError') return; }
     try{
       if(typeof saveBlobFile==='function'){
         const r=await saveBlobFile(blob,'malssumgil-badge-'+(def.id||'share')+'.png','말씀의 길 증표');
         if(r==='downloaded'||r==='shared'){
-          if(typeof toast==='function') toast('증표 이미지를 저장했습니다. 미리보기와 같은 이미지입니다.');
-          else alert('증표 이미지를 저장했습니다.');
+          if(typeof toast==='function') toast('증표 이미지를 저장했습니다');
           return;
         }
       }
-      // 다운로드 폴백
       const url=URL.createObjectURL(blob);
       const a=document.createElement('a');
       a.href=url; a.download='malssumgil-badge-'+(def.id||'share')+'.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(url), 2000);
-      if(typeof toast==='function') toast('증표 이미지를 저장했습니다.');
+      if(typeof toast==='function') toast('증표 이미지를 저장했습니다');
       return;
     }catch(e){ console.warn(e); }
   }
-  // 이미지 불가 시에만 문장 공유
   try{
     if(navigator.share){ await navigator.share({title:def.name, text:text}); return; }
   }catch(e){ if(e&&e.name==='AbortError') return; }
   try{
     await navigator.clipboard.writeText(text);
     if(typeof toast==='function') toast('증표 문장을 복사했습니다');
-    else alert('증표 문장을 복사했습니다');
   }catch(e){
     prompt('아래 문장을 복사하세요', text);
   }
 }
-
 function setBadgeTab(tab){ ensureBadgeState();
   badgeTab=tab==='book'?'book':'range';
   store.badgeTab=badgeTab;
