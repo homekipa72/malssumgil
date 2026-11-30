@@ -470,22 +470,14 @@
         이메일·이름 검색
         <input id="adminUserSearch" type="search" placeholder="검색어 입력" autocomplete="off">
       </label>
-
       <label>
         계정 권한
         <select id="adminRoleFilter">
           <option value="all">전체</option>
           <option value="admin">관리자</option>
           <option value="user">일반 사용자</option>
-            
-    <p class="small muted">최근 발생한 앱 오류 기록입니다. 최대 50건 표시합니다.</p>
-    <div id="adminErrorList" style="margin-top:12px">
-      <p class="small muted">관리자 권한 확인 후 표시됩니다.</p>
-    </div>
-  </div>
         </select>
       </label>
-
       <label>
         이메일 인증
         <select id="adminVerifyFilter">
@@ -499,10 +491,16 @@
     <div id="adminUserList" style="margin-top:12px">
       <p class="small muted">관리자 권한 확인 후 표시됩니다.</p>
     </div>
-    <div class="card" style="margin-top:14px">
+  </div>
+
+  <div class="card" style="margin-top:14px">
     <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
       <h3 style="margin:0">오류 기록</h3>
       <span class="small muted" id="adminErrorCount">조회 전</span>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">최근 발생한 앱 오류 기록입니다. 최대 50건 표시합니다.</p>
+    <div id="adminErrorList" style="margin-top:12px">
+      <p class="small muted">관리자 권한 확인 후 표시됩니다.</p>
     </div>
   </div>
 </section>
