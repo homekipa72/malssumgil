@@ -826,9 +826,23 @@ body.focus-read main{
 body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode main{padding-bottom:130px}#selectModeBtn.on{background:var(--gold);color:#fff}
 
 /* Optional account and administrator surfaces */
-.account-entry{padding:12px 12px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
-.account-button{width:100%;min-height:42px;font-weight:700}
-.account-entry .small{margin:6px 2px 0;line-height:1.4}
+.account-entry{
+  padding:12px 12px 14px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:10px;
+  display:block; /* 데스크톱에서 반드시 표시 */
+}
+.account-button{
+  width:100%;
+  min-height:42px;
+  font-weight:700;
+  display:block;
+}
+.account-entry .small{
+  margin:6px 2px 0;
+  line-height:1.4;
+  display:block; /* 데스크톱에서는 안내 문구 표시 */
+}
 .admin-table-wrap{width:100%;overflow-x:auto}
 .admin-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
 .admin-table th,.admin-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -875,8 +889,8 @@ body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode 
   background:#f8e8e8 !important;
 }
 
-/* 모바일에서 계정 영역 최소화 (화면 가림 해소) */
-@media(max-width:760px){
+/* 모바일에서만 계정 영역 최소화 (데스크톱은 위 기본 스타일 유지) */
+@media (max-width: 760px) {
   .account-entry{
     padding:6px 10px 8px;
     margin-bottom:6px;
@@ -887,13 +901,10 @@ body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode 
     font-size:13px;
   }
   .account-entry .small{
-    display:none; /* 안내 문구 숨김 → 공간 확보 */
+    display:none; /* 모바일에서만 안내 문구 숨김 */
   }
-  aside{
-    padding:10px 12px 8px;
-  }
-  .brand{
-    font-size:18px;
-    margin-bottom:2px;
+  /* aside 패딩은 기존 모바일 미디어쿼리와 충돌하지 않도록 최소한만 조정 */
+  aside .account-entry{
+    margin-bottom:4px;
   }
 }
