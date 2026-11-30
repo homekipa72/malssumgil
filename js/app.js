@@ -3121,11 +3121,11 @@ if(planType==='custom'){if($('customPeriods'))$('customPeriods').classList.remov
 if(planType==='customBooks'){if($('customBooksPanel'))$('customBooksPanel').classList.remove('hidden');renderBookChecks()}
 selectBook(0);renderSavedPlans();renderRangePreview();dashboard();preview();
 
-try{ applyTheme(store.themePref||'system'); }catch(e){}
+try{ applyTheme(store.themePref||'light'); }catch(e){}
 try{
   if(window.matchMedia){
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{
-      if((store.themePref||'system')==='system') applyTheme('system');
+      if((store.themePref||'light')==='system') applyTheme('system');
     });
   }
 }catch(e){}
