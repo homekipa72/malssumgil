@@ -763,9 +763,9 @@ function toggleFocusMode(force){
   document.body.classList.toggle('focus-read', focusMode);
   const read=$('read');
   if(read) read.classList.toggle('is-focus', focusMode);
-  const btn=$('focusModeBtn'), btn2=$('focusModeBtnDock');
+  const btn=$('focusModeBtn');
   if(btn) btn.textContent=focusMode?'선택 보이기':'본문 집중';
-  if(btn2) btn2.textContent=focusMode?'전체':'집중';
+  btn?.classList.toggle('on', focusMode);
   if(focusMode){
     const host=$('bibleText');
     if(host&&host.scrollIntoView){ try{ host.scrollIntoView({block:'start'}); }catch(e){} }
