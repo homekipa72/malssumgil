@@ -561,8 +561,11 @@
 <div class="card"><h3>데이터 백업 · 기기 간 동기화 (선택)</h3>
 <p class="small muted">진도·노트·계획은 기본적으로 이 기기 브라우저에만 저장됩니다. 아래 방법으로 다른 기기와 옮기거나 백업할 수 있습니다.</p>
 <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
-<button class="alt" onclick="exportData()">JSON 내보내기</button>
-<label class="alt" style="display:inline-block;padding:10px 14px;cursor:pointer;border-radius:8px;background:var(--soft-2)">JSON 가져오기<input type="file" id="importFile" accept="application/json,.json" onchange="importData(event)" style="display:none"></label>
+<button type="button" class="alt" onclick="exportData()">JSON 내보내기</button>
+<label class="alt btn-file" style="display:inline-flex;align-items:center;justify-content:center;margin:0;cursor:pointer">
+  JSON 가져오기
+  <input type="file" id="importFile" accept="application/json,.json" onchange="importData(event)" style="display:none">
+</label>
 <button class="alt" onclick="copySyncCode()">동기화 코드 복사</button>
 </div>
 <div class="row" style="margin-top:10px">
@@ -673,8 +676,11 @@
     <p id="badgeModalSentence" class="badge-sentence"></p>
     <p class="small muted" id="badgeModalMeta" style="text-align:center;margin:10px 0 0"></p>
     <div class="badge-progress-bar" id="badgeModalBarWrap" style="margin-top:14px"><span id="badgeModalBar"></span></div>
+    <div class="badge-share-preview-wrap" style="margin-top:14px;text-align:center">
+      <img id="badgeSharePreview" alt="증표 공유 이미지 미리보기" style="max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--soft)">
+    </div>
     <div class="badge-share-panel">
-      <p class="small muted badge-share-hint">카드 이미지와 구절 문장을 함께 공유합니다.</p>
+      <p class="small muted badge-share-hint">아래 미리보기와 같은 증표 이미지를 공유합니다.</p>
       <div class="row badge-share-actions">
         <button type="button" class="badge-share-primary" id="badgeShareBtn" onclick="shareBadge()">증표 공유</button>
         <button type="button" class="alt" onclick="closeBadgeModal()">닫기</button>
