@@ -826,23 +826,33 @@ body.focus-read main{
 body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode main{padding-bottom:130px}#selectModeBtn.on{background:var(--gold);color:#fff}
 
 /* Optional account and administrator surfaces */
+
+/* 상단: 브랜드 + 계정 (모바일에서 한 줄) */
+.aside-top{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
 .account-entry{
-  padding:12px 12px 14px;
-  border-bottom:1px solid var(--line);
-  margin-bottom:10px;
-  display:block; /* 데스크톱에서 반드시 표시 */
+  padding:0 0 10px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  margin-bottom:4px;
 }
 .account-button{
   width:100%;
-  min-height:42px;
-  font-weight:700;
-  display:block;
+  min-height:40px;
+  font-weight:600;
+  font-size:13px;
+  padding:8px 12px;
+  line-height:1.3;
+  letter-spacing:-0.01em;
 }
 .account-entry .small{
   margin:6px 2px 0;
   line-height:1.4;
-  display:block; /* 데스크톱에서는 안내 문구 표시 */
+  opacity:.85;
 }
+
 .admin-table-wrap{width:100%;overflow-x:auto}
 .admin-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
 .admin-table th,.admin-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -851,33 +861,78 @@ body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode 
 #accountMessage.error,.error{color:#b42318}
 #admin .metric{font-size:26px;font-weight:700;color:var(--navy);margin-top:5px}
 
-/* 구절 선택 바 버튼 통일 */
+/* 버튼 종류별 크기·가독성 통일 */
+button{
+  font-weight:600;
+  letter-spacing:-0.01em;
+  line-height:1.35;
+}
+button.alt{
+  font-weight:600;
+}
+/* 주요 액션 (저장·완료·복사 등 기본 버튼) */
+main button:not(.alt):not(.chip){
+  min-height:40px;
+  padding:10px 14px;
+  font-size:14px;
+}
+/* 보조 액션 */
+main button.alt:not(.chip){
+  min-height:40px;
+  padding:10px 14px;
+  font-size:14px;
+}
+/* 칩·작은 버튼 */
+button.chip,
+.chip{
+  min-height:32px;
+  padding:6px 10px;
+  font-size:12px;
+}
+
+/* 구절 선택 바 — 모바일에서도 버튼이 보이도록 */
+.copybar,
 #selectBar{
   display:flex;
   flex-wrap:wrap;
   gap:6px;
   align-items:center;
+  z-index:50; /* bottom-nav(40), read-dock(35)보다 위 */
 }
-#selectBar .cnt{
-  font-weight:600;
+#selectBar .cnt,
+.copybar .cnt{
+  font-weight:700;
   color:var(--navy);
-  margin-right:4px;
-  min-width:4.5em;
+  margin-right:2px;
+  min-width:4.2em;
+  font-size:13px;
 }
-#selectBar button{
+#selectBar button,
+.copybar button{
+  min-height:40px;
   padding:8px 12px;
   font-size:13px;
-  min-height:36px;
-}
-#selectBar button:not(.alt){
   font-weight:600;
+  flex:0 0 auto;
+}
+#selectBar button:not(.alt),
+.copybar button:not(.alt){
+  font-weight:700;
 }
 
-/* 묵상 노트 액션 버튼 통일 + 삭제 차별화 */
+/* 묵상 노트 액션 버튼 */
+.note-actions{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  flex-shrink:0;
+}
 .note-actions .note-btn{
-  padding:7px 12px;
-  font-size:12px;
-  min-width:64px;
+  min-height:36px;
+  padding:8px 12px;
+  font-size:13px;
+  font-weight:600;
+  min-width:68px;
   text-align:center;
 }
 .note-btn-danger{
@@ -889,22 +944,68 @@ body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode 
   background:#f8e8e8 !important;
 }
 
-/* 모바일에서만 계정 영역 최소화 (데스크톱은 위 기본 스타일 유지) */
+/* 모바일: 브랜드 옆 작은 계정 버튼 (한 줄) */
 @media (max-width: 760px) {
+  .aside-top{
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .brand{
+    font-size:18px;
+    flex:1;
+    min-width:0;
+  }
+  .brand small{
+    font-size:10px;
+    letter-spacing:1px;
+    margin-top:2px;
+  }
   .account-entry{
-    padding:6px 10px 8px;
-    margin-bottom:6px;
+    flex:0 0 auto;
+    padding:0;
+    margin:0;
+    border:0;
+    max-width:46%;
   }
   .account-button{
-    min-height:36px;
-    padding:8px 12px;
-    font-size:13px;
+    width:auto;
+    max-width:100%;
+    min-height:32px;
+    padding:6px 10px;
+    font-size:11px;
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
   .account-entry .small{
-    display:none; /* 모바일에서만 안내 문구 숨김 */
+    display:none; /* 모바일에서 안내 문구 숨김 */
   }
-  /* aside 패딩은 기존 모바일 미디어쿼리와 충돌하지 않도록 최소한만 조정 */
-  aside .account-entry{
-    margin-bottom:4px;
+  aside{
+    padding:10px 12px 8px;
+  }
+  /* 구절 선택 바: 하단 탭·독 위에 확실히 표시 */
+  body.verse-select-mode .copybar,
+  body.verse-select-mode #selectBar{
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    right: 0;
+    width: 100%;
+    transform: none;
+    border-radius: 0;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+    z-index: 50;
+  }
+  body.verse-select-mode main{
+    padding-bottom: 160px; /* 선택 바 + 하단 탭 공간 확보 */
+  }
+  #selectBar button,
+  .copybar button{
+    min-height:40px;
+    padding:8px 11px;
+    font-size:13px;
   }
 }
