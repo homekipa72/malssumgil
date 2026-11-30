@@ -43,7 +43,7 @@ const BADGE_DEFS=[
   {id:'prophets', name:'예언서', icon:'🔥', accent:'#B33A1A',
     sentence:'정의롭게 행동하고 신의를 사랑하며 겸손히 네 하느님과 함께 걸어라', ref:'미카 6,8', range:[28,45]},
   {id:'gospels', name:'복음서', icon:'✝', accent:'#172b43',
-    sentence:'나를 따라오너라. 내가 너희를 사람 낚는 어부로 만들겠다', ref:'마태 4,19', range:[46,49]},
+    sentence:'보라, 처녀가 잉태하여 아들을 낳으리니 그 이름을 임마누엘이라 하리라', ref:'마태 1,23', range:[46,49]},
   {id:'acts', name:'사도행전', icon:'🔥', accent:'#2E5A88',
     sentence:'성령께서 여러분에게 내리시면 여러분은 힘을 받아, 땅끝에 이르기까지 나의 증인이 될 것입니다', ref:'사도 1,8', range:[50,50]},
   {id:'epistles', name:'서간', icon:'✉', accent:'#3D4F6F',
@@ -102,10 +102,10 @@ const BOOK_CENTRAL_VERSES={
   '하까이서': {sentence:'뜻을 단단히 다지고 일을 하여라', ref:'하까 2,4'},
   '즈카르야서': {sentence:'이는 힘이 아니고 능력도 아니다. 나의 영으로 되는 것이다', ref:'즈카 4,6'},
   '말라키서': {sentence:'내 이름을 두려워하는 이들에게는 의로운 태양이 떠올라', ref:'말라 3,20'},
-  '마태오 복음서': {sentence:'나를 따라오너라. 내가 너희를 사람 낚는 어부로 만들겠다', ref:'마태 4,19'},
-  '마르코 복음서': {sentence:'회개하여라. 하늘 나라가 가까이 왔다', ref:'마르 1,15'},
-  '루카 복음서': {sentence:'사람의 아들은 잃은 이를 찾아 구원하러 왔다', ref:'루카 19,10'},
-  '요한 복음서': {sentence:'말씀이 사람이 되시어 우리 가운데 사셨다', ref:'요한 1,14'},
+  '마태오 복음서': {sentence:'보라, 처녀가 잉태하여 아들을 낳으리니 그 이름을 임마누엘이라 하리라', ref:'마태 1,23', symbol:'사람·천사'},
+  '마르코 복음서': {sentence:'광야에서 외치는 이의 소리니 너희는 주님의 길을 마련하여라', ref:'마르 1,3', symbol:'사자'},
+  '루카 복음서': {sentence:'이는 너희를 위하여 바치는 내 몸이다', ref:'루카 22,19', symbol:'수소'},
+  '요한 복음서': {sentence:'한처음에 말씀이 계셨다. 말씀은 하느님과 함께 계셨고 말씀은 하느님이셨다', ref:'요한 1,1', symbol:'독수리'},
   '사도행전': {sentence:'성령께서 여러분에게 내리시면 여러분은 힘을 받아 나의 증인이 될 것입니다', ref:'사도 1,8'},
   '로마 신자들에게 보낸 서간': {sentence:'복음은 믿는 모든 이에게 구원을 주시는 하느님의 힘입니다', ref:'로마 1,16'},
   '코린토 신자들에게 보낸 첫째 서간': {sentence:'사랑은 기다리며 사랑을 베풉니다', ref:'1코린 13,4'},
@@ -133,15 +133,19 @@ const BOOK_CENTRAL_VERSES={
 
 const BOOK_BADGE_DEFS=(function(){
   const icons=['📖','📜','🕯','✝','🕊','⭐','🔥','✉','🏛','🎶'];
+  const gospelIcon={46:'👤',47:'🦁',48:'🐂',49:'🦅'}; // 마태·마르·루카·요한 (사람·사자·수소·독수리)
   return books.map((b,i)=>{
     const v=BOOK_CENTRAL_VERSES[b[0]]||{sentence:b[0]+'의 말씀을 마음에 새겼다', ref:b[0]};
+    const icon=gospelIcon[i]||icons[i%icons.length];
+    const sentence=v.symbol ? (v.sentence) : v.sentence;
     return {
       id:'book_'+i,
       name:b[0],
-      icon:icons[i%icons.length],
+      icon:icon,
       accent: i<46 ? '#4A5D23' : '#1E4D7B',
-      sentence:v.sentence,
+      sentence:sentence,
       ref:v.ref,
+      symbol:v.symbol||'',
       bookIndex:i,
       group:'book'
     };
@@ -298,10 +302,22 @@ function checkBadgeAwards(){
 function showBadgeModal(def,count,opts){ ensureBadgeState();
   const m=$('badgeModal'); if(!m) return;
   opts=opts||{};
-  currentBadgeShare={def:def, count:count||0};
+  currentBadgeShare={def:def, count:count||0, canvas:null, blob:null};
   if($('badgeModalIcon')){ const el=$('badgeModalIcon'); el.innerHTML=badgeIconHtml(def,true); el.style.color=def.accent||''; }
   if($('badgeModalTitle')) $('badgeModalTitle').textContent=def.name;
-  if($('badgeModalSentence')) $('badgeModalSentence').innerHTML='「'+safe(def.sentence)+'」'+(def.ref?'<br><span class="small muted" style="font-style:normal">— '+safe(def.ref)+'</span>':'');
+  const symbolNote = def.symbol ? '<br><span class="small muted">상징: '+safe(def.symbol)+'</span>' : '';
+  if($('badgeModalSentence')) $('badgeModalSentence').innerHTML='「'+safe(def.sentence)+'」'+(def.ref?'<br><span class="small muted" style="font-style:normal">— '+safe(def.ref)+'</span>':'')+symbolNote;
+  // 화면에 보이는 것과 같은 공유 이미지 미리 생성
+  try{
+    const cv=renderBadgeShareCanvas(def, count||0);
+    currentBadgeShare.canvas=cv;
+    const prev=$('badgeSharePreview');
+    if(prev){
+      prev.src=cv.toDataURL('image/png');
+      prev.style.display='inline-block';
+    }
+    cv.toBlob(function(b){ if(currentBadgeShare) currentBadgeShare.blob=b; }, 'image/png', 0.95);
+  }catch(e){ console.warn('badge preview', e); }
   const prog=badgeProgress(def);
   const pil=pilgrimageLabel(count);
   const parts=[];
@@ -524,12 +540,17 @@ async function shareBadge(){
   const text=buildBadgeShareText(def, count);
   const btn=$('badgeShareBtn');
   if(btn){ btn.disabled=true; btn.textContent='준비 중…'; }
-  let blob=null;
+  let blob=currentBadgeShare.blob||null;
   try{
-    const cv=renderBadgeShareCanvas(def, count||1);
-    blob=await new Promise(res=>cv.toBlob(res,'image/png',0.95));
+    if(!blob){
+      const cv=currentBadgeShare.canvas||renderBadgeShareCanvas(def, count||1);
+      currentBadgeShare.canvas=cv;
+      blob=await new Promise(res=>cv.toBlob(res,'image/png',0.95));
+      currentBadgeShare.blob=blob;
+    }
   }catch(e){ console.warn('badge image', e); }
   if(btn){ btn.disabled=false; btn.textContent='증표 공유'; }
+  // 1순위: 미리보기와 동일한 PNG 이미지 공유
   if(blob){
     try{
       const file=new File([blob],'malssumgil-badge-'+(def.id||'share')+'.png',{type:'image/png'});
@@ -537,19 +558,33 @@ async function shareBadge(){
         await navigator.share({ files:[file], title:def.name+' · 순례의 증표', text:text });
         return;
       }
+      if(navigator.share){
+        try{
+          await navigator.share({ files:[file], title:def.name+' · 순례의 증표', text:text });
+          return;
+        }catch(e){ if(e&&e.name==='AbortError') return; }
+      }
     }catch(e){ if(e&&e.name==='AbortError') return; }
     try{
       if(typeof saveBlobFile==='function'){
         const r=await saveBlobFile(blob,'malssumgil-badge-'+(def.id||'share')+'.png','말씀의 길 증표');
         if(r==='downloaded'||r==='shared'){
-          try{ await navigator.clipboard.writeText(text); }catch(_){}
-          if(typeof toast==='function') toast('증표 카드 이미지를 저장했습니다');
-          else alert('증표 카드 이미지를 저장했습니다');
+          if(typeof toast==='function') toast('증표 이미지를 저장했습니다. 미리보기와 같은 이미지입니다.');
+          else alert('증표 이미지를 저장했습니다.');
           return;
         }
       }
-    }catch(e){}
+      // 다운로드 폴백
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url; a.download='malssumgil-badge-'+(def.id||'share')+'.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 2000);
+      if(typeof toast==='function') toast('증표 이미지를 저장했습니다.');
+      return;
+    }catch(e){ console.warn(e); }
   }
+  // 이미지 불가 시에만 문장 공유
   try{
     if(navigator.share){ await navigator.share({title:def.name, text:text}); return; }
   }catch(e){ if(e&&e.name==='AbortError') return; }
