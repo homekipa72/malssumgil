@@ -1009,3 +1009,82 @@ button.chip,
     font-size:13px;
   }
 }
+
+
+/* ===== 성경 읽기 도구 버튼 한 줄 배치 ===== */
+.read-select-tools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+.read-select-tools .read-tool-btn{
+  min-height:36px;
+  padding:8px 10px;
+  font-size:13px;
+  font-weight:600;
+  flex:0 1 auto;
+  white-space:nowrap;
+}
+
+.read-typebar{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:4px;
+  align-items:center;
+  justify-content:center;
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.read-typebar .typebar-btn{
+  min-height:34px;
+  padding:6px 9px;
+  font-size:12px;
+  font-weight:600;
+  flex:0 0 auto;
+  white-space:nowrap;
+  line-height:1.25;
+}
+.read-typebar .typebar-btn.on,
+#selectModeBtn.on,
+#focusModeBtn.on{
+  background:var(--gold);
+  color:#fff;
+}
+
+@media (max-width: 760px) {
+  /* 다시 불러오기 / 이 책 내려받기 / 안 읽은 장으로 — 한 줄 */
+  .read-select-tools{
+    flex-wrap:nowrap;
+    gap:4px;
+  }
+  .read-select-tools .read-tool-btn{
+    flex:1 1 0;
+    min-width:0;
+    min-height:34px;
+    padding:6px 4px;
+    font-size:11px;
+    text-align:center;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  /* 글자·글꼴·집중·구절선택 — 한 줄 */
+  .read-typebar{
+    gap:3px;
+    padding:5px 4px;
+    width:100%;
+    max-width:100%;
+    box-sizing:border-box;
+    border-radius:12px;
+  }
+  .read-typebar .typebar-btn{
+    flex:1 1 0;
+    min-width:0;
+    min-height:32px;
+    padding:5px 2px;
+    font-size:11px;
+    text-align:center;
+  }
+}
