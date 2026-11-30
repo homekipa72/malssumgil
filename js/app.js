@@ -795,45 +795,30 @@ function cycleLineHeight(){
   if(typeof toast==='function') toast('줄 간격: '+sel.selectedOptions[0].textContent);
 }
 function afterChapterMarked(done){
+  // 장 완료 시 본문 사이 안내 창(구절 묵상·오늘의 통독·닫기 등)은 표시하지 않고 토스트만 사용
   const bar=$('chapterCompleteBar');
-  if(!bar) return;
-  if(!done){
+  if(bar){
     bar.classList.add('hidden');
     bar.hidden=true;
     bar.innerHTML='';
-    return;
   }
+  if(!done) return;
   const seq=getActiveReadSeq&&getActiveReadSeq();
-  let nextLabel='', nextBook=null, nextCh=null;
+  let nextLabel='';
   if(seq&&seq.length){
     const idx=seq.findIndex(it=>+it.book===+selectedBook&&+it.chapter===+selectedChapter);
     if(idx>=0&&idx<seq.length-1){
       const n=seq[idx+1];
       nextLabel=chLabel(n.book,n.chapter);
-      nextBook=+n.book; nextCh=+n.chapter;
     }
   } else {
     const max=books[selectedBook]?books[selectedBook][2]:0;
     if(selectedChapter<max){
-      nextCh=selectedChapter+1;
-      nextBook=selectedBook;
-      nextLabel=chLabel(selectedBook, nextCh);
+      nextLabel=chLabel(selectedBook, selectedChapter+1);
     }
   }
   const msg='이 '+unit(selectedBook)+'을 완료했습니다.';
   if(typeof toast==='function') toast(msg+(nextLabel?' 다음: '+nextLabel:''));
-  bar.hidden=false;
-  bar.classList.remove('hidden');
-  bar.innerHTML=
-    '<div class="ccb-msg"><b>장 완료</b> · '+safe(chLabel(selectedBook,selectedChapter))+'</div>'+
-    '<div class="ccb-actions">'+
-      (nextLabel
-        ? '<button type="button" class="ccb-primary" data-b="'+nextBook+'" data-c="'+nextCh+'" onclick="selectedBook=+this.dataset.b;refreshReadBookSelect(true);openChapterDetail(+this.dataset.c)">다음 장 · '+safe(nextLabel)+'</button>'
-        : '')+
-      '<button type="button" class="alt" onclick="view(\'notes\')">구절 묵상</button>'+
-      '<button type="button" class="alt" onclick="exitReading(\'home\')">오늘의 통독</button>'+
-      '<button type="button" class="alt" onclick="hideChapterCompleteBar()">닫기</button>'+
-    '</div>';
 }
 function hideChapterCompleteBar(){
   const bar=$('chapterCompleteBar');
