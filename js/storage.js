@@ -29,35 +29,48 @@ const store=(function(){
 function isPlainObj(v){ return !!v&&typeof v==='object'&&!Array.isArray(v); }
 function systemPrefersDark(){ try{ return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches; }catch(e){ return false; } }
 function resolveTheme(pref){
-  // 다크 선택 제거: system이어도 OS 다크면 라이트로 고정하지 않고,
-  // 시스템 테마 허용 시 OS 설정을 따르되, 사용자 선택지는 light/system만.
   if(pref==='light') return 'light';
-  if(pref==='dark') return 'light'; // 과거 dark 저장값 무시
+  if(pref==='dark') return 'dark';
   return systemPrefersDark()?'dark':'light';
 }
 function applyTheme(pref){
-  let mode=pref==null?(store.themePref||'system'):pref;
-  if(mode==='dark') mode='system'; // 다크 옵션 삭제
+  // 기본 테마: 라이트
+  let mode = pref==null ? (store.themePref || 'light') : pref;
+  if(mode!=='light' && mode!=='dark' && mode!=='system') mode='light';
   if(pref!=null) store.themePref=mode;
-  const resolved=resolveTheme(mode==='system'?null:mode);
-  if(mode==='system') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', 'light');
+  const resolved = resolveTheme(mode==='system' ? 'system' : mode);
+  if(mode==='system'){
+    document.documentElement.removeAttribute('data-theme');
+    // 시스템 다크일 때는 prefers-color-scheme CSS가 적용되도록 data-theme 제거
+    // 시스템 라이트는 기본 :root 변수 사용
+    if(resolved==='dark'){
+      document.documentElement.setAttribute('data-theme','dark');
+    } else {
+      document.documentElement.setAttribute('data-theme','light');
+    }
+  } else {
+    document.documentElement.setAttribute('data-theme', resolved);
+  }
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute('content', resolved==='dark'?'#0f141b':'#172b43');
+  if(meta) meta.setAttribute('content', resolved==='dark' ? '#0f141b' : '#172b43');
   const sel=$('themePrefSelect');
-  if(sel) sel.value=(mode==='light'?'light':'system');
+  if(sel) sel.value = mode;
 }
 function toggleTheme(){
-  const cur=store.themePref||'system';
-  applyTheme(cur==='light'?'system':'light');
-  try{ toast((store.themePref||'system')==='light'?'라이트 모드':'시스템 테마'); }catch(e){}
+  const cur=store.themePref||'light';
+  const order=['light','dark','system'];
+  const i=order.indexOf(cur);
+  applyTheme(order[(i+1)%order.length]);
+  try{
+    const labels={light:'라이트 모드',dark:'다크 모드',system:'시스템 테마'};
+    toast(labels[store.themePref||'light']||'테마 변경');
+  }catch(e){}
 }
 function setThemePref(mode){
-  if(mode!=='light'&&mode!=='system') mode='system';
+  if(mode!=='light'&&mode!=='dark'&&mode!=='system') mode='light';
   applyTheme(mode);
 }
 
-// 저장된 JSON을 읽습니다. 없거나·손상되었거나·형태가 다르면 기본값을 돌려주고, 손상본은 복구용으로 따로 남깁니다.
 function jget(key,fallback,valid){
   let raw=null;
   try{
