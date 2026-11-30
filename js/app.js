@@ -764,8 +764,12 @@ function toggleFocusMode(force){
   const read=$('read');
   if(read) read.classList.toggle('is-focus', focusMode);
   const btn=$('focusModeBtn');
-  if(btn) btn.textContent=focusMode?'선택 보이기':'본문 집중';
-  btn?.classList.toggle('on', focusMode);
+  if(btn){
+    btn.textContent=focusMode?'선택 보이기':'본문 집중';
+    btn.classList.toggle('on', focusMode);
+  }
+  const exitBtn=$('exitFocusBtn');
+  if(exitBtn) exitBtn.classList.toggle('hidden', !focusMode);
   if(focusMode){
     const host=$('bibleText');
     if(host&&host.scrollIntoView){ try{ host.scrollIntoView({block:'start'}); }catch(e){} }
@@ -953,10 +957,9 @@ function renderHomePlans(){
       '<div class="small muted" style="margin-top:8px">구약 '+otnt.otD+'/'+otnt.otT+' ('+otnt.otP+'%) · 신약 '+otnt.ntD+'/'+otnt.ntT+' ('+otnt.ntP+'%)</div>'+
       catchUpHtml(p,pr)+
       '<div class="row home-plan-actions">'+
-        '<button type="button" onclick="openPlanReading(\''+p.id+'\',\'today\')" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
-        '<button type="button" class="alt" onclick="completePlanToday(\''+p.id+'\')">오늘 분량 완료</button>'+
-        '<button type="button" class="alt" onclick="openCard({type:\'progress\',planId:\''+p.id+'\'})">진도 카드</button>'+
-        '<button type="button" class="alt home-plan-delete" onclick="deleteSavedPlan('+idx+')" aria-label="'+safe(p.name)+' 계획 삭제">삭제</button>'+
+        '<button type="button" class="home-plan-btn" onclick="openPlanReading(\''+p.id+'\',\'today\')" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
+        '<button type="button" class="alt home-plan-btn" onclick="openCard({type:\'progress\',planId:\''+p.id+'\'})">진도 카드</button>'+
+        '<button type="button" class="alt home-plan-btn home-plan-delete" onclick="deleteSavedPlan('+idx+')" aria-label="'+safe(p.name)+' 계획 삭제">삭제</button>'+
       '</div>'+
     '</article>';
   }).join('');
@@ -1246,7 +1249,7 @@ function renderPlanCardPreview(){
       '<div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px">'+
         '<button type="button" disabled>성경 읽기</button>'+
         
-        '<button type="button" class="alt" disabled>오늘 분량 완료</button>'+
+        
       '</div></div>';
 }
 
