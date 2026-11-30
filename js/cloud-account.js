@@ -124,15 +124,40 @@ if ($('accountSyncStatus')) {
 
 
   function clearLocalSyncData() {
-    SYNC_KEYS.forEach((key) => {
-      try { window.localStorage.removeItem(key); } catch (_) {}
+    const extraKeys = [
+      SYNC_BASE_KEY, LAST_SYNC_KEY,
+      'planReadingMigrated_v1', 'badgeAwards', 'badgeCompleteSnap'
+    ];
+    const keys = SYNC_KEYS.concat(extraKeys);
+    keys.forEach((key) => {
       try {
         if (window.store && typeof store.removeItem === 'function') store.removeItem(key);
-        else if (window.store && typeof store.setItem === 'function') store.setItem(key, null);
       } catch (_) {}
+      try { window.localStorage.removeItem(key); } catch (_) {}
     });
-    try { window.localStorage.removeItem(SYNC_BASE_KEY); } catch (_) {}
-    try { window.localStorage.removeItem(LAST_SYNC_KEY); } catch (_) {}
+  }
+
+  /** 계정 전환 시: 로컬과 합치지 않고 클라우드만 적용 */
+  async function loadCloudOnlyForCurrentUser() {
+    if (!client || !currentUser) return false;
+    try {
+      const { data: row, error: readError } = await client
+        .from('user_app_data').select('payload').eq('user_id', currentUser.id).maybeSingle();
+      if (readError) throw readError;
+      const cloudPayload = (row && row.payload) ? row.payload : {};
+      applyPayload(cloudPayload);
+      try {
+        window.localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(cloudPayload));
+        window.localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
+      } catch (_) {}
+      syncMessage = '계정 기록을 불러왔습니다.';
+      return true;
+    } catch (error) {
+      console.error('계정 데이터 로드 오류:', error);
+      syncMessage = '계정 기록을 불러오지 못했습니다. 이 계정 클라우드가 비어 있을 수 있습니다.';
+      applyPayload({});
+      return false;
+    }
   }
 
   const SYNC_BASE_KEY = 'malssumgil_cloud_sync_base_v1';
@@ -390,30 +415,33 @@ scheduleSyncRetry();
     })();
     const nextUser = user || null;
     const nextUserId = nextUser ? nextUser.id : '';
-
-    // 다른 계정으로 전환되면 이전 계정의 로컬 동기화 데이터를 섞지 않는다.
-    if (nextUserId && prevUserId && prevUserId !== nextUserId) {
-      clearLocalSyncData();
-      syncMessage = '다른 계정으로 전환되어 이 기기 기록을 계정별로 분리했습니다.';
-      try {
-        if (typeof window.dashboard === 'function') window.dashboard();
-      } catch (_) {}
-    }
+    const switched = !!(nextUserId && prevUserId && prevUserId !== nextUserId);
 
     currentUser = nextUser;
     isAdmin = false;
 
     if (currentUser) {
+      if (switched) {
+        // 이전 계정 로컬 데이터를 비우고, 합치지 않은 채 새 계정 클라우드만 로드
+        clearLocalSyncData();
+        try { window.localStorage.setItem(LAST_USER_KEY, currentUser.id); } catch (_) {}
+        await refreshRole();
+        await loadCloudOnlyForCurrentUser();
+        updateAccountUI();
+        // 메모리에 남아 있는 진도/묵상 변수를 버리기 위해 새로고침
+        try {
+          window.sessionStorage.setItem('malssumgil_account_switched', '1');
+        } catch (_) {}
+        window.location.reload();
+        return;
+      }
+
       try { window.localStorage.setItem(LAST_USER_KEY, currentUser.id); } catch (_) {}
       await refreshRole();
       await syncNow();
       await trackEvent('app_open');
-      try {
-        if (typeof window.dashboard === 'function') window.dashboard();
-        if (typeof window.renderNotes === 'function') window.renderNotes();
-      } catch (_) {}
     } else {
-      // 로그아웃: 기기 로컬 기록은 유지(안내와 동일). 마지막 계정 id는 남겨 다음 로그인 시 전환을 감지한다.
+      // 로그아웃 직전 계정 id는 signOut에서 저장. 로컬 기록은 유지.
       syncMessage = '이 기기에 기록을 저장하고 있습니다.';
     }
     updateAccountUI();
@@ -590,6 +618,9 @@ scheduleSyncRetry();
   
   async function signOut() {
     if (!client) return;
+    if (currentUser && currentUser.id) {
+      try { window.localStorage.setItem(LAST_USER_KEY, currentUser.id); } catch (_) {}
+    }
     const { error } = await client.auth.signOut();
     if (error) {
       syncMessage = '로그아웃하지 못했습니다: ' + error.message;
