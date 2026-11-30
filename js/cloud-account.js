@@ -124,17 +124,44 @@ if ($('accountSyncStatus')) {
 
 
   function clearLocalSyncData() {
-    const extraKeys = [
+    const keepPrefix = ['sb-', 'supabase.auth'];
+    const keepExact = new Set([LAST_USER_KEY]);
+    function shouldKeep(key) {
+      if (!key) return true;
+      if (keepExact.has(key)) return true;
+      if (key.indexOf('auth-token') >= 0) return true;
+      if (key.indexOf('malssumgil-auth') >= 0) return true;
+      for (let i = 0; i < keepPrefix.length; i++) {
+        if (key.indexOf(keepPrefix[i]) === 0 || key.indexOf(keepPrefix[i]) >= 0) return true;
+      }
+      return false;
+    }
+    // store 메모리 + localStorage 동기화 키 삭제
+    const keys = SYNC_KEYS.concat([
       SYNC_BASE_KEY, LAST_SYNC_KEY,
-      'planReadingMigrated_v1', 'badgeAwards', 'badgeCompleteSnap'
-    ];
-    const keys = SYNC_KEYS.concat(extraKeys);
+      'planReadingMigrated_v1', 'badgeAwards', 'badgeCompleteSnap',
+      'completedPlans', 'completedPlans_v1'
+    ]);
     keys.forEach((key) => {
-      try {
-        if (window.store && typeof store.removeItem === 'function') store.removeItem(key);
-      } catch (_) {}
+      try { if (window.store && typeof store.removeItem === 'function') store.removeItem(key); } catch (_) {}
       try { window.localStorage.removeItem(key); } catch (_) {}
     });
+    // store.mem 에만 남은 기타 키 제거 (인증 제외)
+    try {
+      if (window.store && typeof store.removeItem === 'function') {
+        const extra = [];
+        try {
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (k && !shouldKeep(k)) extra.push(k);
+          }
+        } catch (_) {}
+        extra.forEach((k) => {
+          try { store.removeItem(k); } catch (_) {}
+          try { window.localStorage.removeItem(k); } catch (_) {}
+        });
+      }
+    } catch (_) {}
   }
 
   /** 계정 전환 시: 로컬과 합치지 않고 클라우드만 적용 */
@@ -248,11 +275,19 @@ if ($('accountSyncStatus')) {
     try {
       const next = payload || {};
       SYNC_KEYS.forEach((key) => {
-        if (!Object.prototype.hasOwnProperty.call(next, key)) window.localStorage.removeItem(key);
+        if (!Object.prototype.hasOwnProperty.call(next, key)) {
+          try { if (window.store && store.removeItem) store.removeItem(key); } catch (_) {}
+          try { window.localStorage.removeItem(key); } catch (_) {}
+        }
       });
       Object.entries(next).forEach(([key, value]) => {
         if (!SYNC_KEYS.includes(key) || typeof value !== 'string') return;
-        window.localStorage.setItem(key, value);
+        try {
+          if (window.store && store.setItem) store.setItem(key, value);
+          else window.localStorage.setItem(key, value);
+        } catch (_) {
+          try { window.localStorage.setItem(key, value); } catch (__){}
+        }
       });
     } finally {
       applyingCloud = false;
@@ -415,24 +450,25 @@ scheduleSyncRetry();
     })();
     const nextUser = user || null;
     const nextUserId = nextUser ? nextUser.id : '';
-    const switched = !!(nextUserId && prevUserId && prevUserId !== nextUserId);
+    // 이전이 없거나(첫 기록) 다른 계정이면 로컬 병합 없이 클라우드만 로드
+    const switched = !!(nextUserId && prevUserId !== nextUserId);
 
     currentUser = nextUser;
     isAdmin = false;
 
     if (currentUser) {
       if (switched) {
-        // 이전 계정 로컬 데이터를 비우고, 합치지 않은 채 새 계정 클라우드만 로드
         clearLocalSyncData();
         try { window.localStorage.setItem(LAST_USER_KEY, currentUser.id); } catch (_) {}
         await refreshRole();
         await loadCloudOnlyForCurrentUser();
-        updateAccountUI();
-        // 메모리에 남아 있는 진도/묵상 변수를 버리기 위해 새로고침
         try {
-          window.sessionStorage.setItem('malssumgil_account_switched', '1');
-        } catch (_) {}
-        window.location.reload();
+          if (typeof window.malssumgilRehydrateFromStorage === 'function') {
+            window.malssumgilRehydrateFromStorage();
+          }
+        } catch (e) { console.warn(e); }
+        await trackEvent('app_open');
+        updateAccountUI();
         return;
       }
 
@@ -440,8 +476,12 @@ scheduleSyncRetry();
       await refreshRole();
       await syncNow();
       await trackEvent('app_open');
+      try {
+        if (typeof window.malssumgilRehydrateFromStorage === 'function') {
+          window.malssumgilRehydrateFromStorage();
+        }
+      } catch (e) {}
     } else {
-      // 로그아웃 직전 계정 id는 signOut에서 저장. 로컬 기록은 유지.
       syncMessage = '이 기기에 기록을 저장하고 있습니다.';
     }
     updateAccountUI();
@@ -876,7 +916,14 @@ async function renderAdminErrors() {
       const loaded = await loadSupabaseLibrary();
       if (!loaded) throw new Error('로그인 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
       client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storage: window.localStorage,
+          storageKey: 'malssumgil-auth-v1',
+          flowType: 'pkce'
+        }
       });
       ready = true;
       const { data, error } = await client.auth.getSession();
