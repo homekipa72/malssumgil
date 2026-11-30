@@ -3165,3 +3165,52 @@ document.addEventListener('keydown',function(e){
     t=setTimeout(function(){ try{ saveReadScrollPos(); }catch(e){} }, 200);
   }, {passive:true});
 })();
+
+
+/* 계정 전환 후 저장소 → 메모리 재로딩 (페이지 새로고침 없이) */
+window.malssumgilRehydrateFromStorage = function(){
+  try{
+    try{
+      savedPlans = JSON.parse(store.savedPlans || '[]');
+      if(!Array.isArray(savedPlans)) savedPlans = [];
+    }catch(e){ savedPlans = []; }
+    try{
+      completedPlans = JSON.parse(store.completedPlans_v1 || store.completedPlans || '[]');
+      if(!Array.isArray(completedPlans)) completedPlans = [];
+    }catch(e){ completedPlans = []; }
+    try{
+      notes = jget('notes', [], Array.isArray);
+    }catch(e){ notes = []; }
+    try{
+      verseRead = jget('verseRead_v1', {}, isPlainObj);
+      chapterRead = jget('chapterRead_v1', {}, isPlainObj);
+      verseTotal = jget('verseTotal_v1', {}, isPlainObj);
+    }catch(e){}
+    try{
+      if(typeof planReadingState !== 'undefined'){
+        planReadingState = jget('planReadingState_v1', {}, isPlainObj) || {};
+      }
+    }catch(e){}
+    try{
+      if(typeof cumulativeReading !== 'undefined'){
+        cumulativeReading = jget('cumulativeReading_v1', {}, isPlainObj) || {};
+      }
+    }catch(e){}
+    try{
+      if(typeof verseShelf !== 'undefined'){
+        verseShelf = jget('verseShelf_v1', [], Array.isArray) || [];
+      }
+    }catch(e){}
+    try{
+      activePlanId = store.activePlanId || (savedPlans[0] && savedPlans[0].id) || '';
+    }catch(e){}
+    try{ if(typeof dashboard === 'function') dashboard(); }catch(e){}
+    try{ if(typeof renderHomePlans === 'function') renderHomePlans(); }catch(e){}
+    try{ if(typeof renderHomeTodayCta === 'function') renderHomeTodayCta(); }catch(e){}
+    try{ if(typeof renderNotes === 'function') renderNotes(); }catch(e){}
+    try{ if(typeof renderCompletedPlans === 'function') renderCompletedPlans(); }catch(e){}
+    try{ if(typeof renderChapter === 'function' && $('bibleText')) renderChapter(); }catch(e){}
+  }catch(err){
+    console.warn('malssumgilRehydrateFromStorage', err);
+  }
+};
