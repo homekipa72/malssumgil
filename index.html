@@ -513,10 +513,11 @@
 
   <div class="card">
     <h3 style="margin-top:0">화면 테마</h3>
-    <p class="small muted">다크 모드는 제공하지 않습니다. 라이트 또는 기기 시스템 설정만 선택할 수 있습니다.</p>
+    <p class="small muted">기본은 라이트입니다. 다크 모드와 기기 시스템 설정을 선택할 수 있습니다.</p>
     <label class="small" style="display:block;margin-top:10px">테마
       <select id="themePrefSelect" onchange="setThemePref(this.value)">
-        <option value="light">라이트</option>
+        <option value="light" selected>라이트</option>
+        <option value="dark">다크</option>
         <option value="system">시스템 설정</option>
       </select>
     </label>
